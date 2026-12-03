@@ -47,12 +47,16 @@ https://raw.githubusercontent.com/heroixinu/override-rules/refs/heads/preview/co
 | `fakeip` | 使用 `fake-ip` DNS 增强模式 | `false` |
 | `dnsipv6` | 独立允许 DNS AAAA 响应 | `false` |
 | `adblock` | 0=关闭，1=adrules.top，2=217heidai Lite，3=AWAvenue | `3` |
+| `udp` | 0=强制关闭节点 UDP，1=保持原样，2=强制开启 | `1` |
+| `aiservices` | 启用 VPSDance 第三方 AI 补充规则集 | `false` |
 | `quic` | 兼容旧参数，不全局阻断 UDP 443 | `false` |
 | `regex` | 国家/地区组使用 `include-all` + 正则动态筛选节点 | `false` |
 | `tun` | 启用 TUN 配置 | `false` |
 | `threshold` | 国家/地区节点数量低于该值时不生成对应分组 | `2` |
 
 旧参数 `loadbalance=true` 仍兼容，等价于 `grouptype=2`。
+
+例如 `#udp=2&aiservices=true`。`udp` 只修改节点属性，不代表服务端一定支持 UDP，也不会改变 QUIC 分流规则。`aiservices` 启用后会在原有 AI GeoSite 之后添加第三方规则集；共享登录、支付、遥测域名以及 IP/ASN 可能被归入 AI 服务，故默认关闭。OpenCode、谷歌中国等原有前置规则仍优先匹配。静态 YAML 产物保留默认值，不额外生成这两个参数的组合。
 
 ## 当前分流策略
 
@@ -175,7 +179,7 @@ proxies:
 本仓库基于 [powerfullz/override-rules](https://github.com/powerfullz/override-rules) 二次维护。感谢原项目及其依赖规则项目的工作。
 ## 上游同步说明
 
-同步上游 2.10.2，保留本 Fork 的 Redir-host、独立 DNS IPv6 及自定义策略组。FCM 不再强制直连，改用常规分流；TUN MTU 为 9000。广告规则默认 AWAvenue，217heidai Lite 使用 dist 分支的 MRS 产物。各广告源使用独立缓存文件；静态 YAML 文件名新增 `adblock-N` 段。
+同步上游 2.10.5（含 2.10.3/2.10.4），新增 UDP 覆写与可选 AI 补充规则，修复规则集地址；保留本 Fork 的 Redir-host、独立 DNS IPv6 及自定义策略组。FCM 不再强制直连，改用常规分流；TUN MTU 为 9000。广告规则默认 AWAvenue，217heidai Lite 使用 dist 分支的 MRS 产物。各广告源使用独立缓存文件；静态 YAML 文件名新增 `adblock-N` 段。
 
 ### 谷歌中国分流
 

@@ -80,6 +80,7 @@ flowchart TD
 | `src/domain/proxy-group.ts` | 代理组构造工厂（字段顺序与空候选兜底集中管理） | `buildGroupByType()`, `selectGroup()`, `urlTestGroup()`, `fallbackGroup()` |
 | `src/builders/selectors.ts` | 各策略组的基础候选列表 | `buildBaseLists()` |
 | `src/builders/proxy-groups.ts` | 代理组组装（前置/服务/尾部/地区） | `buildProxyGroups()` |
+| `src/builders/proxies.ts` | 节点 UDP 覆写（不修改原节点） | `buildProxies()` |
 | `src/builders/rules.ts` | 路由规则构建 | `buildRules()` |
 | `src/builders/rule-set` 引用 | 规则集名称受 `RuleSetKey` 约束，改名可编译期报错 | — |
 | `src/builders/dns.ts` | DNS 配置、fake-ip 过滤与上游字段继承 | `buildDns()` |
@@ -153,6 +154,8 @@ flowchart TD
 - `dnsipv6=false`（DNS AAAA 独立开关，即使 `ipv6=true` 也不会被动启用）；
 - `threshold=2`，少于两个节点的地区不会生成地区组；过滤后不足 2 个地区时整体展平；
 - `ipv6`、`full`、`keepalive`、`quic`、`regex`、`tun` 默认关闭。
+- `udp=1` 保留上游节点 UDP 属性；`udp=0/2` 显式关闭/开启。
+- `aiservices=false` 默认不启用第三方补充规则；显式启用时同时注册 provider 和对应分流规则，不改变原有规则顺序。
 
 布尔参数接受 `true`/`false` 和 `1`/`0` 形式。
 

@@ -58,6 +58,52 @@ describe("assembleConfig", () => {
         assert.deepEqual(result.hosts, CONFIG.hosts);
     });
 
+    it("UDP 覆写保留默认值且不修改原节点", () => {
+        const input = {
+            proxies: [{ name: "A", udp: true }, { name: "B", udp: false }, { name: "C" }],
+        };
+        assert.deepEqual(run({}, input).proxies, input.proxies);
+        assert.deepEqual(run({ udp: "0" }, input).proxies, [
+            { name: "A", udp: false },
+            { name: "B", udp: false },
+            { name: "C", udp: false },
+        ]);
+        assert.deepEqual(run({ udp: "2" }, input).proxies, [
+            { name: "A", udp: true },
+            { name: "B", udp: true },
+            { name: "C", udp: true },
+        ]);
+        assert.deepEqual(input.proxies, [
+            { name: "A", udp: true },
+            { name: "B", udp: false },
+            { name: "C" },
+        ]);
+    });
+
+    it("AI 补充规则与 provider 同步启用，并保留已有规则优先级", () => {
+        const disabled = run({}, CONFIG);
+        const aiRule = "RULE-SET,AIServices,AI服务";
+        assert.equal(disabled["rule-providers"]?.AIServices, undefined);
+        assert.ok(!disabled.rules?.includes(aiRule));
+
+        const enabled = run({ aiservices: "true" }, CONFIG);
+        assert.equal(enabled["rule-providers"]?.AIServices, ruleSets.AIServices);
+        const rules = enabled.rules ?? [];
+        const index = rules.indexOf(aiRule);
+        assert.ok(index > rules.indexOf("GEOSITE,category-ai-!cn,AI服务"));
+        assert.ok(index > rules.indexOf("DOMAIN-SUFFIX,opencode.ai,OpenCode"));
+        assert.ok(index > rules.indexOf("GEOSITE,google@cn,谷歌中国"));
+        assert.ok(index < rules.indexOf("GEOSITE,google,谷歌服务"));
+        assert.deepEqual(
+            rules.filter((rule) => rule !== aiRule),
+            disabled.rules
+        );
+        for (const provider of [ruleSets.AIServices, ruleSets.GFWList]) {
+            assert.ok(provider.url.startsWith("https://cdn.jsdelivr.net/gh/"));
+            assert.ok(!provider.url.includes("https://https://"));
+        }
+    });
+
     it("丢弃无名称节点，不写入 proxies 或代理组", () => {
         const result = run({}, { proxies: [{ name: "" }, { name: "香港01" }] });
 
@@ -382,7 +428,8 @@ describe("assembleConfig", () => {
 
     it("引用同一份规则集与 Geo 数据源", () => {
         const result = run({ adblock: "2" }, CONFIG);
-        assert.deepEqual(result["rule-providers"], ruleSets);
+        const { AIServices: _AIServices, ...defaultRuleSets } = ruleSets;
+        assert.deepEqual(result["rule-providers"], defaultRuleSets);
         assert.equal(result["geodata-mode"], true);
         assert.ok(result["geox-url"]?.geoip);
     });

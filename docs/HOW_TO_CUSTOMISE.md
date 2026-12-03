@@ -44,6 +44,8 @@ export const ARG_DEFAULTS = {
 } as const;
 ```
 
+UDP 默认值与 AI 补充规则开关也集中在 `ARG_DEFAULTS`（`forceUDP: 1`、`aiServicesEnabled: false`）。启用 AI 补充规则前应审核其共享域名与 IP 范围；不要改变 OpenCode、谷歌中国等前置分流优先级。
+
 ## 调整代理组
 
 如果你需要调整生成的代理组（Proxy Groups），或需要添加新的国家/地区节点分组，请编辑 `src/catalog/group-names.ts`、`src/catalog/icons.ts` 与 `src/catalog/service-groups.ts`。
