@@ -41,9 +41,10 @@ function parseForceUDP(args: ScriptArgs): ForceUDP {
     switch (args.udp) {
         case "0":
             return 0;
+        case "1":
+            return 1;
         case "2":
             return 2;
-        case "1":
         default:
             return ARG_DEFAULTS.forceUDP;
     }

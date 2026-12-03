@@ -94,10 +94,7 @@ describe("assembleConfig", () => {
         assert.ok(index > rules.indexOf("DOMAIN-SUFFIX,opencode.ai,OpenCode"));
         assert.ok(index > rules.indexOf("GEOSITE,google@cn,谷歌中国"));
         assert.ok(index < rules.indexOf("GEOSITE,google,谷歌服务"));
-        assert.deepEqual(
-            rules.filter((rule) => rule !== aiRule),
-            disabled.rules
-        );
+        assert.deepEqual(rules.filter((rule) => rule !== aiRule), disabled.rules);
         for (const provider of [ruleSets.AIServices, ruleSets.GFWList]) {
             assert.ok(provider.url.startsWith("https://cdn.jsdelivr.net/gh/"));
             assert.ok(!provider.url.includes("https://https://"));
