@@ -11,12 +11,14 @@ export interface BuildRulesInput {
     quicEnabled: boolean;
     hasTailscale: boolean;
     adblockSource: AdblockSource;
+    aiServicesEnabled: boolean;
 }
 
 export function buildRules({
     quicEnabled: _quicEnabled,
     hasTailscale,
     adblockSource,
+    aiServicesEnabled,
 }: BuildRulesInput): string[] {
     return [
         hasTailscale ? `IP-CIDR,100.64.0.0/10,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
@@ -54,6 +56,7 @@ export function buildRules({
         `GEOSITE,category-cryptocurrency,${PROXY_GROUPS.CRYPTO}`,
         `GEOSITE,category-finance,${PROXY_GROUPS.FINANCE}`,
         `GEOSITE,category-ai-!cn,${PROXY_GROUPS.AI_SERVICE}`,
+        aiServicesEnabled ? ruleSet("AIServices", PROXY_GROUPS.AI_SERVICE) : null,
         `GEOSITE,bilibili,${PROXY_GROUPS.BILIBILI}`,
         `GEOSITE,youtube,${PROXY_GROUPS.YOUTUBE}`,
         `GEOSITE,telegram,${PROXY_GROUPS.TELEGRAM}`,

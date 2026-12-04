@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildFeatureFlags } from "../../src/args/parse";
-import { ARG_DEFAULTS } from "../../src/args/schema";
+import { buildFeatureFlags } from "../../args/parse";
+import { ARG_DEFAULTS } from "../../args/schema";
 
 describe("buildFeatureFlags", () => {
     it("无参数时使用默认值", () => {
         const flags = buildFeatureFlags({});
         assert.equal(flags.groupType, ARG_DEFAULTS.groupType);
+        assert.equal(flags.forceUDP, 1);
+        assert.equal(flags.aiServicesEnabled, false);
         assert.equal(flags.countryThreshold, ARG_DEFAULTS.countryThreshold);
         assert.equal(flags.ipv6Enabled, ARG_DEFAULTS.ipv6Enabled);
         assert.equal(flags.dnsIpv6Enabled, false);
@@ -20,6 +22,20 @@ describe("buildFeatureFlags", () => {
         assert.equal(flags.regexFilter, ARG_DEFAULTS.regexFilter);
         assert.equal(flags.tunEnabled, ARG_DEFAULTS.tunEnabled);
         assert.equal(flags.adblockSource, ARG_DEFAULTS.adblockSource);
+    });
+
+    it("严格解析 UDP 枚举，非法值保持原样", () => {
+        assert.equal(buildFeatureFlags({ udp: "0" }).forceUDP, 0);
+        assert.equal(buildFeatureFlags({ udp: "1" }).forceUDP, 1);
+        assert.equal(buildFeatureFlags({ udp: "2" }).forceUDP, 2);
+        for (const udp of ["9", "-1", "abc", "0.9", "2abc", "1.01", ""]) {
+            assert.equal(buildFeatureFlags({ udp }).forceUDP, 1);
+        }
+    });
+
+    it("AI 补充规则集仅在显式启用时生效", () => {
+        assert.equal(buildFeatureFlags({ aiservices: "true" }).aiServicesEnabled, true);
+        assert.equal(buildFeatureFlags({ aiservices: "false" }).aiServicesEnabled, false);
     });
 
     it("解析 grouptype 的合法取值", () => {

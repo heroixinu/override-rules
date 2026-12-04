@@ -9,6 +9,7 @@ import { buildDns } from "./dns";
 import { buildFullConfig } from "./full-config";
 import { geoxUrl } from "./geox";
 import { buildRules } from "./rules";
+import { buildProxies } from "./proxies";
 import { snifferConfig } from "./sniffer";
 import { buildTunConfig } from "./tun";
 import type { AdblockSource, FeatureFlags } from "../types/args";
@@ -49,7 +50,7 @@ export function assembleConfig(
     config: ClashConfig,
     { flags, nodes, proxyGroups }: AssembleConfigInput
 ): ClashConfig {
-    const { ADBlock, AdditionalFilter, ...baseRuleSets } = ruleSets;
+    const { ADBlock, AdditionalFilter, AIServices, ...baseRuleSets } = ruleSets;
     type AdblockProvider =
         typeof ADBlock | (typeof adblockAlternatives)[keyof typeof adblockAlternatives];
     const providersBySource: Record<AdblockSource, AdblockProvider | undefined> = {
@@ -61,18 +62,20 @@ export function assembleConfig(
     const adblockProvider = providersBySource[flags.adblockSource];
 
     return {
-        proxies: nodes.allNodes,
+        proxies: buildProxies(nodes.allNodes, flags.forceUDP),
         ...(config.hosts !== undefined && { hosts: config.hosts }),
         ...(flags.fullConfig && buildFullConfig(flags)),
         "proxy-groups": appendGlobalGroup(proxyGroups),
         "rule-providers": {
             ...baseRuleSets,
+            ...(flags.aiServicesEnabled && { AIServices }),
             ...(adblockProvider && { ADBlock: adblockProvider, AdditionalFilter }),
         },
         rules: buildRules({
             quicEnabled: flags.quicEnabled,
             hasTailscale: nodes.hasTailscale,
             adblockSource: flags.adblockSource,
+            aiServicesEnabled: flags.aiServicesEnabled,
         }),
         sniffer: snifferConfig,
         dns: buildDns({

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildDns } from "../../src/builders/dns";
-import { buildRules } from "../../src/builders/rules";
-import { buildTunConfig } from "../../src/builders/tun";
-import { PROXY_GROUPS } from "../../src/catalog/group-names";
-import { ruleSets } from "../../src/catalog/rule-sets";
-import { serviceGroups } from "../../src/catalog/service-groups";
+import { buildDns } from "../../builders/dns";
+import { buildRules } from "../../builders/rules";
+import { buildTunConfig } from "../../builders/tun";
+import { PROXY_GROUPS } from "../../catalog/group-names";
+import { ruleSets } from "../../catalog/rule-sets";
+import { serviceGroups } from "../../catalog/service-groups";
 
 const CUSTOM_GROUPS = [
     PROXY_GROUPS.NETWORK_TEST,
@@ -31,7 +31,12 @@ describe("Fork 定制回归", () => {
     });
 
     it("OpenCode 规则在开发者及 AI 总规则前", () => {
-        const rules = buildRules({ quicEnabled: false, hasTailscale: false, adblockSource: 2 });
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
         const openCode = rules.indexOf("DOMAIN-SUFFIX,opencode.ai,OpenCode");
         const developer = rules.indexOf("RULE-SET,Developer,开发者服务");
         const ai = rules.indexOf("GEOSITE,category-ai-!cn,AI服务");
@@ -39,7 +44,12 @@ describe("Fork 定制回归", () => {
     });
 
     it("没有全局 UDP443 拦截，保留中国直连与 VoWiFi 专用规则", () => {
-        const rules = buildRules({ quicEnabled: false, hasTailscale: false, adblockSource: 2 });
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
         assert.ok(!rules.some((r) => r.startsWith("AND,((DST-PORT,443)")));
         for (const rule of [
             "GEOSITE,cn,DIRECT",
@@ -52,7 +62,12 @@ describe("Fork 定制回归", () => {
     });
 
     it("规则集全部存在于注册表且保留本地差异", () => {
-        const rules = buildRules({ quicEnabled: false, hasTailscale: false, adblockSource: 2 });
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
         for (const rule of rules) {
             if (!rule.startsWith("RULE-SET,")) continue;
             assert.ok(rule.split(",")[1] in ruleSets, rule);

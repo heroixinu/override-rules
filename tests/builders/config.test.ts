@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildFeatureFlags } from "../../src/args/parse";
-import { analyzeNodes } from "../../src/analysis/classify";
-import { buildBaseLists } from "../../src/builders/selectors";
-import { assembleConfig } from "../../src/builders/config";
-import { buildProxyGroups } from "../../src/builders/proxy-groups";
-import { PROXY_GROUPS } from "../../src/catalog/group-names";
-import { ruleSets } from "../../src/catalog/rule-sets";
-import type { ClashConfig } from "../../src/types/clash";
-import type { ProxyGroup } from "../../src/types/proxy";
-import type { ScriptArgs } from "../../src/types/args";
+import { buildFeatureFlags } from "../../args/parse";
+import { analyzeNodes } from "../../analysis/classify";
+import { buildBaseLists } from "../../builders/selectors";
+import { assembleConfig } from "../../builders/config";
+import { buildProxyGroups } from "../../builders/proxy-groups";
+import { PROXY_GROUPS } from "../../catalog/group-names";
+import { ruleSets } from "../../catalog/rule-sets";
+import type { ClashConfig } from "../../types/clash";
+import type { ProxyGroup } from "../../types/proxy";
+import type { ScriptArgs } from "../../types/args";
 
 function run(args: ScriptArgs, config: ClashConfig): ClashConfig {
     const flags = buildFeatureFlags(args);
@@ -46,10 +46,8 @@ describe("assembleConfig", () => {
 
         assert.equal(global?.name, PROXY_GROUPS.GLOBAL);
         assert.equal(global?.["include-all"], true);
-        assert.deepEqual(
-            global?.proxies,
-            groups.slice(0, -1).map((item) => item.name)
-        );
+        const expected = groups.slice(0, -1).map((item) => item.name);
+        assert.deepEqual(global?.proxies, expected);
     });
 
     it("保留上游 proxies 与 hosts", () => {
@@ -271,10 +269,8 @@ describe("assembleConfig", () => {
         );
 
         assert.equal(manual?.["include-all"], undefined);
-        assert.deepEqual(
-            manual?.proxies,
-            CONFIG.proxies?.map((node) => node.name)
-        );
+        const expected = CONFIG.proxies?.map((node) => node.name);
+        assert.deepEqual(manual?.proxies, expected);
     });
 
     it("Tailscale 组隐藏且不进入手动选择列表", () => {
@@ -381,7 +377,7 @@ describe("assembleConfig", () => {
     });
 
     it("引用同一份规则集与 Geo 数据源", () => {
-        const result = run({ adblock: "2" }, CONFIG);
+        const result = run({ adblock: "2", aiservices: "true" }, CONFIG);
         assert.deepEqual(result["rule-providers"], ruleSets);
         assert.equal(result["geodata-mode"], true);
         assert.ok(result["geox-url"]?.geoip);
@@ -426,10 +422,8 @@ describe("assembleConfig", () => {
         const sources = ["1", "2", "3"].map((adblock) => run({ adblock }, CONFIG));
         const paths = sources.map((result) => result["rule-providers"]?.ADBlock?.path);
         assert.equal(new Set(paths).size, 3);
-        assert.deepEqual(
-            defaults["rule-providers"]?.ADBlock,
-            sources[2]["rule-providers"]?.ADBlock
-        );
+        const expected = sources[2]["rule-providers"]?.ADBlock;
+        assert.deepEqual(defaults["rule-providers"]?.ADBlock, expected);
     });
 
     it("adblock=3 时 ADBlock 指向 AWAvenue", () => {

@@ -26,4 +26,8 @@ export const ARG_DEFAULTS = {
     tunEnabled: false,
     /** 去广告规则来源：0=关闭，1=adrules.top，2=217heidai，3=AWAvenue。 */
     adblockSource: 3,
+    /** 节点 UDP：0=关闭，1=保持原样，2=开启。 */
+    forceUDP: 1,
+    /** 额外 AI 规则集包含共享域名与 IP，默认不启用。 */
+    aiServicesEnabled: false,
 } as const;
