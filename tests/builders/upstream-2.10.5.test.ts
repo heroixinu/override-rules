@@ -16,11 +16,10 @@ function run(args: ScriptArgs, proxies: ProxyNode[]) {
 
 describe("上游 2.10.5 合并回归", () => {
     it("UDP 覆写保留默认值且不修改原节点", () => {
-        const proxies = [
-            { name: "A", udp: true },
-            { name: "B", udp: false },
-            { name: "C" },
-        ];
+        const proxies: ProxyNode[] = [];
+        proxies.push({ name: "A", udp: true });
+        proxies.push({ name: "B", udp: false });
+        proxies.push({ name: "C" });
         const original = proxies.map((node) => ({ ...node }));
         const disabled = original.map((node) => ({ ...node, udp: false }));
         const enabled = original.map((node) => ({ ...node, udp: true }));
