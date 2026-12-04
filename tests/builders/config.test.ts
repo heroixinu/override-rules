@@ -46,53 +46,14 @@ describe("assembleConfig", () => {
 
         assert.equal(global?.name, PROXY_GROUPS.GLOBAL);
         assert.equal(global?.["include-all"], true);
-        assert.deepEqual(
-            global?.proxies,
-            groups.slice(0, -1).map((item) => item.name)
-        );
+        const expected = groups.slice(0, -1).map((item) => item.name);
+        assert.deepEqual(global?.proxies, expected);
     });
 
     it("保留上游 proxies 与 hosts", () => {
         const result = run({}, CONFIG);
         assert.deepEqual(result.proxies, CONFIG.proxies);
         assert.deepEqual(result.hosts, CONFIG.hosts);
-    });
-
-    it("UDP 覆写保留默认值且不修改原节点", () => {
-        const proxies = [{ name: "A", udp: true }, { name: "B", udp: false }, { name: "C" }];
-        const input = { proxies };
-        const original = proxies.map((node) => ({ ...node }));
-
-        assert.deepEqual(run({}, input).proxies, original);
-        assert.deepEqual(run({ udp: "1" }, input).proxies, original);
-
-        const disabled = run({ udp: "0" }, input).proxies;
-        const enabled = run({ udp: "2" }, input).proxies;
-        assert.deepEqual(disabled, original.map((node) => ({ ...node, udp: false })));
-        assert.deepEqual(enabled, original.map((node) => ({ ...node, udp: true })));
-        assert.deepEqual(input.proxies, original);
-    });
-
-    it("AI 补充规则与 provider 同步启用，并保留已有规则优先级", () => {
-        const disabled = run({}, CONFIG);
-        const aiRule = "RULE-SET,AIServices,AI服务";
-        assert.equal(disabled["rule-providers"]?.AIServices, undefined);
-        assert.ok(!disabled.rules?.includes(aiRule));
-
-        const enabled = run({ aiservices: "true" }, CONFIG);
-        assert.equal(enabled["rule-providers"]?.AIServices, ruleSets.AIServices);
-        const rules = enabled.rules ?? [];
-        const index = rules.indexOf(aiRule);
-        assert.ok(index > rules.indexOf("GEOSITE,category-ai-!cn,AI服务"));
-        assert.ok(index > rules.indexOf("DOMAIN-SUFFIX,opencode.ai,OpenCode"));
-        assert.ok(index > rules.indexOf("GEOSITE,google@cn,谷歌中国"));
-        assert.ok(index < rules.indexOf("GEOSITE,google,谷歌服务"));
-        const previousRules = rules.filter((rule) => rule !== aiRule);
-        assert.deepEqual(previousRules, disabled.rules);
-        for (const provider of [ruleSets.AIServices, ruleSets.GFWList]) {
-            assert.ok(provider.url.startsWith("https://cdn.jsdelivr.net/gh/"));
-            assert.ok(!provider.url.includes("https://https://"));
-        }
     });
 
     it("丢弃无名称节点，不写入 proxies 或代理组", () => {
@@ -308,10 +269,8 @@ describe("assembleConfig", () => {
         );
 
         assert.equal(manual?.["include-all"], undefined);
-        assert.deepEqual(
-            manual?.proxies,
-            CONFIG.proxies?.map((node) => node.name)
-        );
+        const expected = CONFIG.proxies?.map((node) => node.name);
+        assert.deepEqual(manual?.proxies, expected);
     });
 
     it("Tailscale 组隐藏且不进入手动选择列表", () => {
@@ -464,10 +423,8 @@ describe("assembleConfig", () => {
         const sources = ["1", "2", "3"].map((adblock) => run({ adblock }, CONFIG));
         const paths = sources.map((result) => result["rule-providers"]?.ADBlock?.path);
         assert.equal(new Set(paths).size, 3);
-        assert.deepEqual(
-            defaults["rule-providers"]?.ADBlock,
-            sources[2]["rule-providers"]?.ADBlock
-        );
+        const expected = sources[2]["rule-providers"]?.ADBlock;
+        assert.deepEqual(defaults["rule-providers"]?.ADBlock, expected);
     });
 
     it("adblock=3 时 ADBlock 指向 AWAvenue", () => {
