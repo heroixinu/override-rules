@@ -59,25 +59,18 @@ describe("assembleConfig", () => {
     });
 
     it("UDP 覆写保留默认值且不修改原节点", () => {
-        const input = {
-            proxies: [{ name: "A", udp: true }, { name: "B", udp: false }, { name: "C" }],
-        };
-        assert.deepEqual(run({}, input).proxies, input.proxies);
-        assert.deepEqual(run({ udp: "0" }, input).proxies, [
-            { name: "A", udp: false },
-            { name: "B", udp: false },
-            { name: "C", udp: false },
-        ]);
-        assert.deepEqual(run({ udp: "2" }, input).proxies, [
-            { name: "A", udp: true },
-            { name: "B", udp: true },
-            { name: "C", udp: true },
-        ]);
-        assert.deepEqual(input.proxies, [
-            { name: "A", udp: true },
-            { name: "B", udp: false },
-            { name: "C" },
-        ]);
+        const proxies = [{ name: "A", udp: true }, { name: "B", udp: false }, { name: "C" }];
+        const input = { proxies };
+        const original = proxies.map((node) => ({ ...node }));
+
+        assert.deepEqual(run({}, input).proxies, original);
+        assert.deepEqual(run({ udp: "1" }, input).proxies, original);
+
+        const disabled = run({ udp: "0" }, input).proxies;
+        const enabled = run({ udp: "2" }, input).proxies;
+        assert.deepEqual(disabled, original.map((node) => ({ ...node, udp: false })));
+        assert.deepEqual(enabled, original.map((node) => ({ ...node, udp: true })));
+        assert.deepEqual(input.proxies, original);
     });
 
     it("AI 补充规则与 provider 同步启用，并保留已有规则优先级", () => {
@@ -94,7 +87,8 @@ describe("assembleConfig", () => {
         assert.ok(index > rules.indexOf("DOMAIN-SUFFIX,opencode.ai,OpenCode"));
         assert.ok(index > rules.indexOf("GEOSITE,google@cn,谷歌中国"));
         assert.ok(index < rules.indexOf("GEOSITE,google,谷歌服务"));
-        assert.deepEqual(rules.filter((rule) => rule !== aiRule), disabled.rules);
+        const previousRules = rules.filter((rule) => rule !== aiRule);
+        assert.deepEqual(previousRules, disabled.rules);
         for (const provider of [ruleSets.AIServices, ruleSets.GFWList]) {
             assert.ok(provider.url.startsWith("https://cdn.jsdelivr.net/gh/"));
             assert.ok(!provider.url.includes("https://https://"));
