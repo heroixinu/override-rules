@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildFeatureFlags } from "../../src/args/parse";
-import { analyzeNodes } from "../../src/analysis/classify";
-import { assembleConfig } from "../../src/builders/config";
-import { ruleSets } from "../../src/catalog/rule-sets";
-import type { ScriptArgs } from "../../src/types/args";
-import type { ProxyNode } from "../../src/types/proxy";
+import { buildFeatureFlags } from "../../args/parse";
+import { analyzeNodes } from "../../analysis/classify";
+import { assembleConfig } from "../../builders/config";
+import { ruleSets } from "../../catalog/rule-sets";
+import type { ScriptArgs } from "../../types/args";
+import type { ProxyNode } from "../../types/proxy";
 
 function run(args: ScriptArgs, proxies: ProxyNode[]) {
     const flags = buildFeatureFlags(args);

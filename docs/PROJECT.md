@@ -179,8 +179,11 @@ proxies:
 本仓库基于 [powerfullz/override-rules](https://github.com/powerfullz/override-rules) 二次维护。感谢原项目及其依赖规则项目的工作。
 ## 上游同步说明
 
-同步上游 2.10.5（含 2.10.3/2.10.4），新增 UDP 覆写与可选 AI 补充规则，修复规则集地址；保留本 Fork 的 Redir-host、独立 DNS IPv6 及自定义策略组。FCM 不再强制直连，改用常规分流；TUN MTU 为 9000。广告规则默认 AWAvenue，217heidai Lite 使用 dist 分支的 MRS 产物。各广告源使用独立缓存文件；静态 YAML 文件名新增 `adblock-N` 段。
+同步上游 2.10.5（含 2.10.3/2.10.4 及后续 2026-12-03 主分支提交），新增 UDP 覆写与可选 AI 补充规则，修复规则集地址；保留本 Fork 的 Redir-host、独立 DNS IPv6 及自定义策略组。FCM 不再强制直连，改用常规分流；TUN MTU 为 9000。广告规则默认 AWAvenue，217heidai Lite 使用 dist 分支的 MRS 产物。各广告源使用独立缓存文件；静态 YAML 文件名新增 `adblock-N` 段。
 
 ### 谷歌中国分流
 
 「谷歌中国」策略组匹配 `GEOSITE,google@cn`（包括 `dl.google.com`），默认 DIRECT，可手动选择代理节点或其他可用候选。广告过滤等前置规则仍优先，普通谷歌服务分流保持不变。
+
+
+源码已按上游结构迁移至项目根目录（入口 `main.ts`）；订阅链接、产物命名、默认分流行为与发布流程保持不变。

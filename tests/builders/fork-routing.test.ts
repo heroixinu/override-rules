@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildDns } from "../../src/builders/dns";
-import { buildRules } from "../../src/builders/rules";
-import { buildTunConfig } from "../../src/builders/tun";
-import { PROXY_GROUPS } from "../../src/catalog/group-names";
-import { ruleSets } from "../../src/catalog/rule-sets";
-import { serviceGroups } from "../../src/catalog/service-groups";
+import { buildDns } from "../../builders/dns";
+import { buildRules } from "../../builders/rules";
+import { buildTunConfig } from "../../builders/tun";
+import { PROXY_GROUPS } from "../../catalog/group-names";
+import { ruleSets } from "../../catalog/rule-sets";
+import { serviceGroups } from "../../catalog/service-groups";
 
 const CUSTOM_GROUPS = [
     PROXY_GROUPS.NETWORK_TEST,

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildRules } from "../../src/builders/rules";
-import { ruleSets } from "../../src/catalog/rule-sets";
+import { buildRules } from "../../builders/rules";
+import { ruleSets } from "../../catalog/rule-sets";
 
 describe("buildRules", () => {
     it("本 Fork 不会全局阻断 UDP/443（quic 参数仅保留兼容）", () => {
