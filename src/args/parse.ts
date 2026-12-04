@@ -38,16 +38,10 @@ function parseAdblockSource(args: ScriptArgs): AdblockSource {
 
 /** UDP 枚举严格校验，避免 parseInt 截断小数或带后缀的输入。 */
 function parseForceUDP(args: ScriptArgs): ForceUDP {
-    switch (args.udp) {
-        case "0":
-            return 0;
-        case "1":
-            return 1;
-        case "2":
-            return 2;
-        default:
-            return ARG_DEFAULTS.forceUDP;
-    }
+    if (args.udp === "0") return 0;
+    if (args.udp === "1") return 1;
+    if (args.udp === "2") return 2;
+    return ARG_DEFAULTS.forceUDP;
 }
 
 /**

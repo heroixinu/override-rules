@@ -377,9 +377,8 @@ describe("assembleConfig", () => {
     });
 
     it("引用同一份规则集与 Geo 数据源", () => {
-        const result = run({ adblock: "2" }, CONFIG);
-        const { AIServices: _AIServices, ...defaultRuleSets } = ruleSets;
-        assert.deepEqual(result["rule-providers"], defaultRuleSets);
+        const result = run({ adblock: "2", aiservices: "true" }, CONFIG);
+        assert.deepEqual(result["rule-providers"], ruleSets);
         assert.equal(result["geodata-mode"], true);
         assert.ok(result["geox-url"]?.geoip);
     });
