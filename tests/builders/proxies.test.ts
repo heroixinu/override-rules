@@ -5,11 +5,7 @@ import { buildProxies } from "../../builders/proxies";
 import type { ProxyNode } from "../../types/proxy";
 
 function createProxies(): ProxyNode[] {
-    return [
-        { name: "HK01", udp: true },
-        { name: "SG01" },
-        { name: "JP01", udp: false },
-    ];
+    return [{ name: "HK01", udp: true }, { name: "SG01" }, { name: "JP01", udp: false }];
 }
 
 describe("buildProxies", () => {
