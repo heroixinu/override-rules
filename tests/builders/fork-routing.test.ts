@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { buildDns } from "../../builders/dns";
 import { buildRules } from "../../builders/rules";
+import { snifferConfig } from "../../builders/sniffer";
 import { buildTunConfig } from "../../builders/tun";
 import { PROXY_GROUPS } from "../../data/group-names";
 import { ruleSets } from "../../data/rule-sets";
@@ -46,12 +47,12 @@ describe("Fork 定制回归", () => {
             aiServicesEnabled: false,
         });
         const openCode = rules.indexOf("DOMAIN-SUFFIX,opencode.ai,OpenCode");
-        const developer = rules.indexOf("RULE-SET,Developer,开发者服务");
+        const developer = rules.indexOf("GEOSITE,category-dev,开发者服务");
         const ai = rules.indexOf("GEOSITE,category-ai-!cn,AI服务");
         assert.ok(openCode >= 0 && openCode < developer && openCode < ai);
     });
 
-    it("没有全局 UDP443 拦截，保留中国直连与 VoWiFi 专用规则", () => {
+    it("没有全局 UDP443 拦截，保留中国直连、VoWiFi 与内置 GeoSite 规则", () => {
         const rules = buildRules({
             quicEnabled: false,
             hasTailscale: false,
@@ -63,7 +64,10 @@ describe("Fork 定制回归", () => {
             "GEOSITE,cn,DIRECT",
             "GEOSITE,apple@cn,DIRECT",
             "RULE-SET,VoWiFi,VoWiFi/WiFi Calling",
-            "RULE-SET,RegionDetection,地区检测",
+            "GEOSITE,category-ip-geo-detect,地区检测",
+            "GEOSITE,onedrive,OneDrive",
+            "GEOSITE,gfw,选择代理",
+            "GEOSITE,category-games,游戏服务",
         ]) {
             assert.ok(rules.includes(rule), rule);
         }
@@ -80,29 +84,30 @@ describe("Fork 定制回归", () => {
             if (!rule.startsWith("RULE-SET,")) continue;
             assert.ok(rule.split(",")[1] in ruleSets, rule);
         }
-        for (const key of [
-            "VoWiFi",
-            "VoWiFiCarriers",
-            "RegionDetection",
-            "Developer",
-            "OneDrive",
-        ]) {
+        for (const key of ["VoWiFi", "BlockHttpDNS"]) {
             assert.ok(key in ruleSets, key);
+        }
+        for (const removed of ["VoWiFiCarriers", "EHentai"]) {
+            assert.ok(!(removed in ruleSets), removed);
         }
         assert.ok(ruleSets.AdditionalCDNResources.url.includes("heroixinu/override-rules"));
         assert.ok(!("GoogleFCM" in ruleSets));
         assert.ok(!rules.some((rule) => rule.includes("GoogleFCM")));
         for (const provider of Object.values(ruleSets)) {
             assert.ok(!provider.url.includes("override-rules@master"));
+            assert.ok(!provider.url.includes("raw.githubusercontent.com"));
         }
     });
 
-    it("保留 DNS 禁用 H3、Redir-host 默认值和 mips TUN 栈", () => {
+    it("保留 DNS 禁用 H3、Redir-host 默认值和 mips TUN 栈，开启 sniffer override-destination", () => {
         const dns = buildDns({ fakeIPEnabled: false, dnsIpv6Enabled: false });
         assert.equal(dns["prefer-h3"], false);
         assert.equal(dns["enhanced-mode"], "redir-host");
         assert.equal(dns.ipv6, false);
         assert.equal(buildTunConfig(true, false).stack, "mips");
         assert.equal(buildTunConfig(true, false).mtu, 9000);
+        assert.equal(snifferConfig["override-destination"], true);
+        assert.ok(snifferConfig["skip-domain"].includes("+.oray.com"));
+        assert.ok(snifferConfig["skip-domain"].includes("+.sunlogin.net"));
     });
 });

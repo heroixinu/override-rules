@@ -6,3 +6,15 @@ DOMAIN,gspe1-ssl.ls.apple.com
 DOMAIN-KEYWORD,epdg
 DOMAIN-KEYWORD,ims.mnc
 DOMAIN-SUFFIX,3gppnetwork.org
+
+# Carrier-specific VoWiFi endpoints not covered by 3GPP / epdg / ims.mnc patterns.
+DOMAIN-SUFFIX,wo.vzwwo.com
+DOMAIN-SUFFIX,vowifi.jio.com
+DOMAIN-SUFFIX,wlan.three.com.hk
+DOMAIN-SUFFIX,wlan.three.com.mo
+DOMAIN-SUFFIX,ims.beeline.kz
+DOMAIN-SUFFIX,vowifi.mobifone.vn
+DOMAIN-SUFFIX,weconnect.globe.com.ph
+DOMAIN-SUFFIX,vowifi.mtnirancell.ir
+DOMAIN-SUFFIX,vowifi.rm-n.jp
+IP-CIDR,186.143.132.125/32,no-resolve

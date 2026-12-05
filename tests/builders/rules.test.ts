@@ -67,15 +67,43 @@ describe("buildRules", () => {
             adblockSource: 2,
             aiServicesEnabled: false,
         });
-        const index = rules.indexOf("GEOSITE,google@cn,谷歌中国");
         const download = rules.indexOf("DOMAIN,dl.google.com,谷歌中国");
+        const googleapis = rules.indexOf("DOMAIN-SUFFIX,googleapis.cn,谷歌中国");
+        const xn = rules.indexOf("DOMAIN-SUFFIX,xn--ngstr-lra8j.com,谷歌中国");
+        const googleAtCn = rules.indexOf("GEOSITE,google@cn,谷歌中国");
+        const googleCn = rules.indexOf("GEOSITE,google-cn,谷歌中国");
+        const cn = rules.indexOf("GEOSITE,cn,DIRECT");
+        const staticIdx = rules.findIndex((rule) => rule.startsWith("RULE-SET,StaticResources,"));
+        const google = rules.indexOf("GEOSITE,google,谷歌服务");
+        const adFilter = rules.indexOf("RULE-SET,AdditionalFilter,广告拦截");
+
         assert.ok(download >= 0);
-        assert.equal(download + 1, index);
-        assert.ok(download > rules.indexOf("RULE-SET,AdditionalFilter,广告拦截"));
-        assert.ok(index > rules.findIndex((rule) => rule.startsWith("RULE-SET,AdditionalFilter,")));
-        assert.ok(index < rules.indexOf("GEOSITE,cn,DIRECT"));
-        assert.ok(index < rules.findIndex((rule) => rule.startsWith("RULE-SET,StaticResources,")));
-        assert.ok(index < rules.indexOf("GEOSITE,google,谷歌服务"));
+        assert.equal(download + 1, googleapis);
+        assert.equal(googleapis + 1, xn);
+        assert.equal(xn + 1, googleAtCn);
+        assert.equal(googleAtCn + 1, googleCn);
+        assert.ok(download > adFilter);
+        assert.ok(googleCn < cn);
+        assert.ok(googleCn < staticIdx);
+        assert.ok(googleCn < google);
+    });
+
+    it("游戏服务规则位于 Steam 与 Xbox 之后，开发者服务规则位于 cn 与 Github 之后", () => {
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
+        const cn = rules.indexOf("GEOSITE,cn,DIRECT");
+        const xbox = rules.indexOf("GEOSITE,xbox,Xbox");
+        const github = rules.indexOf("GEOSITE,github,Github");
+        const dev = rules.indexOf("GEOSITE,category-dev,开发者服务");
+        const steam = rules.indexOf("GEOSITE,steam,选择代理");
+        const games = rules.indexOf("GEOSITE,category-games,游戏服务");
+
+        assert.ok(dev > cn && dev > github);
+        assert.ok(games > xbox && games > steam);
     });
 
     it("以 MATCH 收尾", () => {

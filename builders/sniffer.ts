@@ -16,8 +16,14 @@ export const snifferConfig: SnifferConfig = {
             ports: [443, 8443],
         },
     },
-    "override-destination": false,
+    "override-destination": true,
     enable: true,
     "force-dns-mapping": false,
-    "skip-domain": ["Mijia Cloud", "dlg.io.mi.com", "+.push.apple.com"],
+    "skip-domain": [
+        "Mijia Cloud",
+        "dlg.io.mi.com",
+        "+.push.apple.com",
+        "+.oray.com",
+        "+.sunlogin.net",
+    ],
 };

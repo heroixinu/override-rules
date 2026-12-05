@@ -52,9 +52,11 @@ describe("上游 2.10.5 合并回归", () => {
         assert.deepEqual(previousRules, disabled.rules);
     });
 
-    it("AI 与 GFWList 规则集的 URL 不重复拼接协议", () => {
-        for (const provider of [ruleSets.AIServices, ruleSets.GFWList]) {
+    it("AI 与 BlockHttpDNS 规则集的 URL 使用 CDN 且不重复拼接协议", () => {
+        for (const provider of [ruleSets.AIServices, ruleSets.BlockHttpDNS]) {
             assert.ok(provider.url.startsWith("https://cdn.jsdelivr.net/gh/"));
+        }
+        for (const provider of Object.values(ruleSets)) {
             assert.ok(!provider.url.includes("https://https://"));
         }
     });

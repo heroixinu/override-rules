@@ -67,7 +67,7 @@ export const serviceGroups: ServiceGroupDef[] = [
     {
         name: PROXY_GROUPS.HTTPDNS,
         icon: ICONS.httpDns,
-        proxies: () => ["REJECT", "DIRECT"],
+        proxies: () => ["REJECT", "PASS", "DIRECT"],
     },
     {
         name: PROXY_GROUPS.PAYMENT_ECOMMERCE,

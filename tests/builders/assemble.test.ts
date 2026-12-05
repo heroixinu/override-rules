@@ -381,6 +381,22 @@ describe("assembleConfig", () => {
         assert.deepEqual(result["rule-providers"], ruleSets);
         assert.equal(result["geodata-mode"], true);
         assert.ok(result["geox-url"]?.geoip);
+        assert.ok(!("EHentai" in (result["rule-providers"] ?? {})));
+    });
+
+    it("广告拦截与 HTTPDNS 组包含 PASS 选项", () => {
+        const result = run({}, CONFIG);
+        assert.deepEqual(group(result, PROXY_GROUPS.AD_BLOCK)?.proxies, [
+            "REJECT",
+            "REJECT-DROP",
+            "PASS",
+            "DIRECT",
+        ]);
+        assert.deepEqual(group(result, PROXY_GROUPS.HTTPDNS)?.proxies, [
+            "REJECT",
+            "PASS",
+            "DIRECT",
+        ]);
     });
 
     it("adblock=0 时广告拦截组隐藏", () => {
