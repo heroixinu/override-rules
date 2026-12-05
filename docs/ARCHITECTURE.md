@@ -216,7 +216,7 @@ YAML 模式的特点：
 两种模式共享同一套 `data/` 与 `builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。
 ## Fork-specific routing behavior
 
-This fork preserves dedicated service groups for OpenCode (DIRECT-first), VoWiFi, region detection, developer services, payments, OneDrive, and other locally added policy groups. Rule order is defined by `builders/rules.ts`; local DNS uses `prefer-h3: false` and defaults to Redir-host with DNS IPv6 disabled, TUN uses `mips`, and no global UDP/443 reject rule is emitted.
+This fork preserves dedicated service groups for OpenCode (DIRECT-first), VoWiFi, region detection, developer services, payments, OneDrive, and other locally added policy groups. Rule order is defined by `builders/rules.ts`; local DNS uses `prefer-h3: false` and defaults to Redir-host with DNS IPv6 disabled, TUN uses `mips`, `sniffer.override-destination` is `true`, `AD_BLOCK` / `HTTPDNS` include `PASS`, `url-test`/`fallback`/`load-balance` groups default to `interval: 300`, `tolerance: 50`, `lazy: true`, built-in `GEOSITE` tags replace redundant external YAML rule providers (with carrier VoWiFi rules consolidated into `ruleset/VoWiFi.list`), and no global UDP/443 reject rule is emitted.
 
 ## 2.10.2 上游同步
 
@@ -224,4 +224,4 @@ This fork preserves dedicated service groups for OpenCode (DIRECT-first), VoWiFi
 
 ### 谷歌中国策略组
 
-`data/service-groups.ts` 使用 `defaultProxiesDirect` 生成「谷歌中国」组，并将其展示在「谷歌服务」之前。`builders/rules.ts` 在 `GEOSITE,google@cn` 前显式匹配 `DOMAIN,dl.google.com,谷歌中国`；两者均优先于国内和静态资源规则，保留原有前置广告过滤规则的优先级。
+`data/service-groups.ts` 使用 `defaultProxiesDirect` 生成「谷歌中国」组，并将其展示在「谷歌服务」之前。`builders/rules.ts` 在 `GEOSITE,google@cn` 与 `GEOSITE,google-cn` 前显式匹配 `DOMAIN,dl.google.com`、`DOMAIN-SUFFIX,googleapis.cn` 与 `DOMAIN-SUFFIX,xn--ngstr-lra8j.com`；两者均优先于国内和静态资源规则，保留原有前置广告过滤规则的优先级。

@@ -83,18 +83,20 @@ Final
 | 策略组 / 行为 | 实际匹配规则 | 说明 |
 | --- | --- | --- |
 | **中国域名直连** | `GEOSITE,apple@cn`、`GEOSITE,microsoft@cn`、`GEOSITE,cn` | `DIRECT`，优先于通用静态资源规则。 |
-| **谷歌中国** | `DOMAIN,dl.google.com` + `GEOSITE,google@cn` | 默认 `DIRECT`，可手动切换代理；优先于通用谷歌规则和静态资源规则。 |
+| **谷歌中国** | `DOMAIN,dl.google.com` + `DOMAIN-SUFFIX,googleapis.cn` + `DOMAIN-SUFFIX,xn--ngstr-lra8j.com` + `GEOSITE,google@cn` + `GEOSITE,google-cn` | 默认 `DIRECT`，可手动切换代理；优先于通用谷歌规则和静态资源规则。 |
 | **中国 IP 直连** | `GEOIP,cn` | 域名规则之后的 IP 层兜底。 |
 | **Steam下载代理** | `RULE-SET,SteamFix` + `GEOSITE,steam@cn` | 默认直连，可手动切换代理或地区节点。 |
 | **PT/BT/Tracker** | `GEOSITE,category-pt` + `GEOSITE,category-public-tracker` | 私有 PT 与公共 Tracker 统一进入该组，默认直连。 |
-| **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 当前主要匹配 ePDG 域名，默认直连，可按运营商网络情况切换出口。 |
+| **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 匹配 ePDG / 3GPP 与主流运营商 VoWiFi 域名（已合并原 `VoWiFiCarriers` 补充条目），默认直连，可按运营商网络情况切换出口。 |
 | **静态资源** | `RULE-SET,StaticResources` + `RULE-SET,CDNResources` + `RULE-SET,AdditionalCDNResources` | 中国域名/CDN 已提前直连，剩余海外 CDN / 静态资源进入该组。 |
+| **开发者服务** | `GEOSITE,category-dev` | 置于 `GEOSITE,cn` 与 `GEOSITE,github` 之后，避免误拦国内及 Apple 推送域名。 |
+| **游戏服务** | `GEOSITE,category-games` | 置于 `GEOSITE,xbox` 与 `GEOSITE,steam` 之后，避免覆盖 Steam / Xbox 专属分流。 |
 | **苹果服务** | `GEOSITE,apple` | `apple@cn` 已提前直连，其余 Apple 流量进入该组。 |
-| **谷歌服务** | `GEOSITE,google` | `dl.google.com` 和 `google@cn` 已由「谷歌中国」组提前处理，其余未被前置规则匹配的 Google 流量进入该组。 |
+| **谷歌服务** | `GEOSITE,google` | `dl.google.com`、`googleapis.cn`、`xn--ngstr-lra8j.com`、`google@cn` 与 `google-cn` 已由「谷歌中国」组提前处理，其余未被前置规则匹配的 Google 流量进入该组。 |
 | **微软服务** | `GEOSITE,microsoft` | `microsoft@cn` 已提前直连，其余 Microsoft 流量进入该组。 |
 | **Telegram** | `GEOSITE,telegram` + `GEOIP,telegram` | 同时覆盖域名和直接 IP 连接。 |
 | **Netflix** | `GEOSITE,netflix` + `GEOIP,netflix` | 同时覆盖域名和直接 IP 连接。 |
-| **选择代理** | `GEOSITE,steam`（未被 `steam@cn` 命中的部分）+ `RULE-SET,GFWList` | Steam 其余流量与 GFWList 流量进入通用代理选择。 |
+| **选择代理** | `GEOSITE,steam`（未被 `steam@cn` 命中的部分）+ `GEOSITE,gfw` | Steam 其余流量与 GFW 流量进入通用代理选择。 |
 | **Final** | `MATCH` | 前述规则均未命中的最终兜底。 |
 
 ### 静态资源
@@ -184,7 +186,14 @@ proxies:
 
 ### 谷歌中国分流
 
-「谷歌中国」策略组展示在「谷歌服务」之前，默认 DIRECT，可手动选择代理节点或其他可用候选。`dl.google.com` 使用显式 `DOMAIN` 规则，不依赖 GeoSite 对该域名的分类，其后继续匹配 `GEOSITE,google@cn`。广告过滤等前置规则仍优先，普通谷歌服务分流保持不变。
+「谷歌中国」策略组展示在「谷歌服务」之前，默认 DIRECT，可手动选择代理节点或其他可用候选。`dl.google.com`、`googleapis.cn`、`xn--ngstr-lra8j.com` 与 `GEOSITE,google@cn`、`GEOSITE,google-cn` 均会在 `GEOSITE,cn` 之前被「谷歌中国」捕获，避免 `services.googleapis.cn` 等归属 `google-cn` 的域名被通用直连规则拦截。广告过滤等前置规则仍优先，普通谷歌服务分流保持不变。
+
+### 嗅探、拦截组与测速参数
+
+- `sniffer.override-destination` 默认启用为 `true`（同时在 `skip-domain` 中排除向日葵与贝锐花生壳域名），避免 RedirHost 下共享 Anycast IP 的域名碰撞或无法进行代理端远程解析。
+- 「广告拦截」与「HTTPDNS」策略组均提供 `PASS` 选项：若希望绕过拦截并继续匹配后续规则，请在面板中选择 `PASS`（而非 `DIRECT`）。
+- 自动测速 / 负载均衡 / 故障转移组默认采用 `interval: 300`、`tolerance: 50`、`lazy: true`，降低无效测速与频繁切换。
+- 原外部 YAML 规则集（`RegionDetection`、`Speedtest`、`Developer`、`Game`、`PayPal`、`Amazon`、`eBay`、`Shopify`、`OneDrive`、`Bing`、`GFWList`）已迁移为内置 `GEOSITE` 规则，原 `VoWiFiCarriers` 非通用条目已合并至 `ruleset/VoWiFi.list`，并移除未使用的 `EHentai` Rule Provider。
 
 使用 OpenClash 大陆 IP 绕过时，防火墙层可能先放行目标 IP；此时即使有显式规则，连接也未必进入 Mihomo。若需要手动切换出口，应检查绕过例外列表及实际连接日志。
 
