@@ -2,9 +2,9 @@
  * 路由规则构建：保留本 Fork 的规则和优先级；上游 2.9.x 的声明式 Rule Provider 类型检查仍生效。
  * 特别保留：OpenCode 优先匹配、VoWiFi 分流、国内直连、不全局阻断 UDP/443。
  */
-import { PROXY_GROUPS } from "../catalog/group-names";
-import { ruleSet } from "../catalog/rule-sets";
-import { isNotNull } from "../utils/primitives";
+import { PROXY_GROUPS } from "../data/group-names";
+import { ruleSet } from "../data/rule-sets";
+import { isNotNull } from "../utils/common";
 import type { AdblockSource } from "../types/args";
 
 export interface BuildRulesInput {
@@ -48,6 +48,7 @@ export function buildRules({
         ruleSet("Game", PROXY_GROUPS.GAME_SERVICE),
         `GEOSITE,apple@cn,DIRECT`,
         `GEOSITE,microsoft@cn,DIRECT`,
+        `DOMAIN,dl.google.com,${PROXY_GROUPS.GOOGLE_CN}`,
         `GEOSITE,google@cn,${PROXY_GROUPS.GOOGLE_CN}`,
         `GEOSITE,cn,DIRECT`,
         ruleSet("StaticResources", PROXY_GROUPS.STATIC_RESOURCES),

@@ -11,7 +11,7 @@
 - 中国大陆域名与 CDN 优先直连，避免被通用静态资源规则提前捕获。
 - 海外静态资源 / CDN 可单独进入「静态资源」策略组，便于选择代理、低倍率节点或直连。
 - Steam 下载、PT/BT/Tracker、VoWiFi 保留独立策略组，默认直连，同时允许手动切换出口。
-- Apple / Google / Microsoft 的中国可用域名优先直连，其余流量继续进入各自服务策略组。
+- Apple / Microsoft 的中国可用域名优先直连，Google 中国可用域名进入默认直连且可切换代理的「谷歌中国」组，其余流量继续进入各自服务策略组。
 - 支持 Tailscale 出站、链式代理、动态国家/地区分组与常用 GeoSite / GeoIP 分流。
 
 ## 使用方法
@@ -82,14 +82,15 @@ Final
 
 | 策略组 / 行为 | 实际匹配规则 | 说明 |
 | --- | --- | --- |
-| **中国域名直连** | `GEOSITE,google@cn`、`GEOSITE,apple@cn`、`GEOSITE,microsoft@cn`、`GEOSITE,cn` | 全部 `DIRECT`，优先于通用静态资源规则。 |
+| **中国域名直连** | `GEOSITE,apple@cn`、`GEOSITE,microsoft@cn`、`GEOSITE,cn` | `DIRECT`，优先于通用静态资源规则。 |
+| **谷歌中国** | `DOMAIN,dl.google.com` + `GEOSITE,google@cn` | 默认 `DIRECT`，可手动切换代理；优先于通用谷歌规则和静态资源规则。 |
 | **中国 IP 直连** | `GEOIP,cn` | 域名规则之后的 IP 层兜底。 |
 | **Steam下载代理** | `RULE-SET,SteamFix` + `GEOSITE,steam@cn` | 默认直连，可手动切换代理或地区节点。 |
 | **PT/BT/Tracker** | `GEOSITE,category-pt` + `GEOSITE,category-public-tracker` | 私有 PT 与公共 Tracker 统一进入该组，默认直连。 |
 | **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 当前主要匹配 ePDG 域名，默认直连，可按运营商网络情况切换出口。 |
 | **静态资源** | `RULE-SET,StaticResources` + `RULE-SET,CDNResources` + `RULE-SET,AdditionalCDNResources` | 中国域名/CDN 已提前直连，剩余海外 CDN / 静态资源进入该组。 |
 | **苹果服务** | `GEOSITE,apple` | `apple@cn` 已提前直连，其余 Apple 流量进入该组。 |
-| **谷歌服务** | `GEOSITE,google` | `google@cn` 已提前直连，其余 Google 流量进入该组。 |
+| **谷歌服务** | `GEOSITE,google` | `dl.google.com` 和 `google@cn` 已由「谷歌中国」组提前处理，其余未被前置规则匹配的 Google 流量进入该组。 |
 | **微软服务** | `GEOSITE,microsoft` | `microsoft@cn` 已提前直连，其余 Microsoft 流量进入该组。 |
 | **Telegram** | `GEOSITE,telegram` + `GEOIP,telegram` | 同时覆盖域名和直接 IP 连接。 |
 | **Netflix** | `GEOSITE,netflix` + `GEOIP,netflix` | 同时覆盖域名和直接 IP 连接。 |
@@ -179,11 +180,13 @@ proxies:
 本仓库基于 [powerfullz/override-rules](https://github.com/powerfullz/override-rules) 二次维护。感谢原项目及其依赖规则项目的工作。
 ## 上游同步说明
 
-同步上游 2.10.5（含 2.10.3/2.10.4 及后续 2026-12-03 主分支提交），新增 UDP 覆写与可选 AI 补充规则，修复规则集地址；保留本 Fork 的 Redir-host、独立 DNS IPv6 及自定义策略组。FCM 不再强制直连，改用常规分流；TUN MTU 为 9000。广告规则默认 AWAvenue，217heidai Lite 使用 dist 分支的 MRS 产物。各广告源使用独立缓存文件；静态 YAML 文件名新增 `adblock-N` 段。
+同步上游 2.10.5（含 2.10.3/2.10.4 及后续 截至 2026-12-05 的主分支提交），新增 UDP 覆写与可选 AI 补充规则，修复规则集地址；保留本 Fork 的 Redir-host、独立 DNS IPv6 及自定义策略组。FCM 不再强制直连，改用常规分流；TUN MTU 为 9000。广告规则默认 AWAvenue，217heidai Lite 使用 dist 分支的 MRS 产物。各广告源使用独立缓存文件；静态 YAML 文件名新增 `adblock-N` 段。
 
 ### 谷歌中国分流
 
-「谷歌中国」策略组匹配 `GEOSITE,google@cn`（包括 `dl.google.com`），默认 DIRECT，可手动选择代理节点或其他可用候选。广告过滤等前置规则仍优先，普通谷歌服务分流保持不变。
+「谷歌中国」策略组展示在「谷歌服务」之前，默认 DIRECT，可手动选择代理节点或其他可用候选。`dl.google.com` 使用显式 `DOMAIN` 规则，不依赖 GeoSite 对该域名的分类，其后继续匹配 `GEOSITE,google@cn`。广告过滤等前置规则仍优先，普通谷歌服务分流保持不变。
+
+使用 OpenClash 大陆 IP 绕过时，防火墙层可能先放行目标 IP；此时即使有显式规则，连接也未必进入 Mihomo。若需要手动切换出口，应检查绕过例外列表及实际连接日志。
 
 
-源码已按上游结构迁移至项目根目录（入口 `main.ts`）；订阅链接、产物命名、默认分流行为与发布流程保持不变。
+源码入口为根目录 `main.ts`，按上游最新结构使用 `data/`、`templates/`、`builders/assemble.ts`、`builders/base-lists.ts` 和 `scripts/yaml-generator/` 等模块；订阅链接、产物命名、默认分流行为与发布流程保持不变。

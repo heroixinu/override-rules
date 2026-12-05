@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { buildRules } from "../../builders/rules";
-import { ruleSets } from "../../catalog/rule-sets";
+import { ruleSets } from "../../data/rule-sets";
 
 describe("buildRules", () => {
     it("本 Fork 不会全局阻断 UDP/443（quic 参数仅保留兼容）", () => {
@@ -68,6 +68,10 @@ describe("buildRules", () => {
             aiServicesEnabled: false,
         });
         const index = rules.indexOf("GEOSITE,google@cn,谷歌中国");
+        const download = rules.indexOf("DOMAIN,dl.google.com,谷歌中国");
+        assert.ok(download >= 0);
+        assert.equal(download + 1, index);
+        assert.ok(download > rules.indexOf("RULE-SET,AdditionalFilter,广告拦截"));
         assert.ok(index > rules.findIndex((rule) => rule.startsWith("RULE-SET,AdditionalFilter,")));
         assert.ok(index < rules.indexOf("GEOSITE,cn,DIRECT"));
         assert.ok(index < rules.findIndex((rule) => rule.startsWith("RULE-SET,StaticResources,")));

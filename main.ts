@@ -18,14 +18,12 @@ https://github.com/powerfullz/override-rules
 - adblock: 去广告规则（0=关闭，1=adrules.top，2=217heidai，3=AWAvenue，默认 3）
 - udp: 节点 UDP 属性（0=强制关闭，1=保持原样，2=强制开启，默认 1）
 - aiservices: 启用第三方 AI 补充规则集（默认 false，含共享域名/IP，可能扩大匹配范围）
-
-源码位于项目根目录，入口为 `main.ts`。
 */
 
 import { buildFeatureFlags } from "./args/parse";
 import { analyzeNodes } from "./analysis/classify";
-import { buildBaseLists } from "./builders/selectors";
-import { assembleConfig } from "./builders/config";
+import { buildBaseLists } from "./builders/base-lists";
+import { assembleConfig } from "./builders/assemble";
 import { buildProxyGroups } from "./builders/proxy-groups";
 import type { ScriptArgs } from "./types/args";
 import type { ClashConfig } from "./types/clash";
