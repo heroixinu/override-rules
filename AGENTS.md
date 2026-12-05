@@ -91,7 +91,7 @@ $arguments
 | `templates/` | 可复用代理组模板；字段顺序与空候选兜底集中在此 |
 | `types/` | 按域拆分的类型定义：`args` / `proxy` / `clash` |
 | `utils/` | 无业务状态的通用工具函数 |
-| `ruleset/` | 项目自维护的规则列表（如 TikTok、E-Hentai、SteamFix） |
+| `ruleset/` | 项目自维护的规则列表（如 TikTok、VoWiFi、SteamFix） |
 | `scripts/build.mjs` | 用 esbuild 打包 `convert.js` 与压缩版 `convert.min.js` |
 | `scripts/yaml-generator/generator.ts` | 用 `fake_proxies.json` 穷举生成 `yamls/`，固定启用 `regex=true` |
 | `tests/` | 与源码模块目录对应的单元测试 |

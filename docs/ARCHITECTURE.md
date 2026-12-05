@@ -91,7 +91,7 @@ flowchart TD
 | `builders/assemble.ts` | 最终配置组装（含 GLOBAL 组追加） | `assembleConfig()` |
 | `utils/common.ts` | 通用工具函数 | `buildList()`, `parseBool()`, `parseNumber()`, `isNotNull()` |
 | `utils/regex.ts` | 正则匹配工具 | `createCaseInsensitiveNodeMatcher()` |
-| `scripts/yaml-generator/generator.ts` | 静态 YAML 覆写文件生成器 | 穷举参数组合，生成 `yamls/` 目录下的 768 个 YAML 配置文件；支持 `LIMIT_COMBOS` 限制生成数量 |
+| `scripts/yaml-generator/generator.ts` | 静态 YAML 覆写文件生成器 | 穷举参数组合，生成 `yamls/` 目录下的 1024 个 YAML 配置文件；支持 `LIMIT_COMBOS` 限制生成数量 |
 | `tests/` | 轻量单元测试（`node --import tsx --test`） | 覆盖参数解析、节点分类、代理组构造、规则/DNS/TUN、最终组装 |
 
 ---
@@ -181,11 +181,11 @@ flowchart TD
 | `fakeip` | true / false | 2 |
 | `quic` | true / false | 2 |
 | `tun` | true / false | 2 |
-| `grouptype` | select / url-test / load-balance | 3 |
+| `grouptype` | select / url-test / load-balance / fallback | 4 |
 
 | `adblock` | 0 / 1 / 2 / 3 | 4 |
 
-共计 2⁶ × 3 × 4 = 768 个 YAML 文件（包含四种 adblock 值）。`udp` 和 `aiservices` 是 JS 动态覆写参数，静态 YAML 保持默认值。`landing` 不在 FLAGS 中——YAML 生成器使用 `fake_proxies.json` 中的模拟节点数据自动判定。生成时固定启用 `regex: true`，因为静态配置无法预知实际订阅的节点名称。模拟数据覆盖多个地区，因此静态 YAML 产物仍走分组模式；展平分支由单元测试覆盖。
+共计 2⁶ × 4 × 4 = 1024 个 YAML 文件（包含四种 grouptype 与四种 adblock 值）。`udp` 和 `aiservices` 是 JS 动态覆写参数，静态 YAML 保持默认值。`landing` 不在 FLAGS 中——YAML 生成器使用 `fake_proxies.json` 中的模拟节点数据自动判定。生成时固定启用 `regex: true`，因为静态配置无法预知实际订阅的节点名称。模拟数据覆盖多个地区，因此静态 YAML 产物仍走分组模式；展平分支由单元测试覆盖。
 
 ---
 
@@ -216,7 +216,7 @@ YAML 模式的特点：
 两种模式共享同一套 `data/` 与 `builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。
 ## Fork-specific routing behavior
 
-This fork preserves dedicated service groups for OpenCode (DIRECT-first), VoWiFi, region detection, developer services, payments, OneDrive, and other locally added policy groups. Rule order is defined by `builders/rules.ts`; local DNS uses `prefer-h3: false` and defaults to Redir-host with DNS IPv6 disabled, TUN uses `mips`, `sniffer.override-destination` is `true`, `AD_BLOCK` / `HTTPDNS` include `PASS`, `url-test`/`fallback`/`load-balance` groups default to `interval: 300`, `tolerance: 50`, `lazy: true`, built-in `GEOSITE` tags replace redundant external YAML rule providers (with carrier VoWiFi rules consolidated into `ruleset/VoWiFi.list`), and no global UDP/443 reject rule is emitted.
+This fork preserves dedicated service groups for OpenCode (DIRECT-first), VoWiFi, region detection, developer services, payments, OneDrive, and other locally added policy groups. Rule order is defined by `builders/rules.ts`; local DNS uses `prefer-h3: false`, `cache-algorithm: arc`, domestic public DNS defaults (`223.5.5.5`, `119.29.29.29`, `180.184.1.1`), DoH/DoT fallback (`1.1.1.1`, `8.8.8.8`), and defaults to Redir-host with DNS IPv6 disabled; TUN uses `mips`, `sniffer.override-destination` is `true`, `AD_BLOCK` / `HTTPDNS` include `PASS`, `url-test`/`fallback`/`load-balance` groups default to `interval: 300`, `tolerance: 50`, `lazy: true` (with `grouptype=3` supporting `fallback` region groups), icons are self-hosted on this repository, built-in `GEOSITE` tags replace redundant external YAML rule providers (with carrier VoWiFi rules consolidated into `ruleset/VoWiFi.list`), and no global UDP/443 reject rule is emitted.
 
 ## 2.10.2 上游同步
 

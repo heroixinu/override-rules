@@ -40,7 +40,7 @@ https://raw.githubusercontent.com/heroixinu/override-rules/refs/heads/preview/co
 
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `grouptype` | 国家/地区组类型：`0=select`、`1=url-test`、`2=load-balance` | `1` |
+| `grouptype` | 国家/地区组类型：`0=select`、`1=url-test`、`2=load-balance`、`3=fallback` | `1` |
 | `ipv6` | 启用 IPv6 | `false` |
 | `full` | 生成完整 Mihomo 配置 | `false` |
 | `keepalive` | 启用 TCP Keep Alive | `false` |
