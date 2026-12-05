@@ -4,9 +4,9 @@ import { describe, it } from "node:test";
 import { buildDns } from "../../builders/dns";
 import { buildRules } from "../../builders/rules";
 import { buildTunConfig } from "../../builders/tun";
-import { PROXY_GROUPS } from "../../catalog/group-names";
-import { ruleSets } from "../../catalog/rule-sets";
-import { serviceGroups } from "../../catalog/service-groups";
+import { PROXY_GROUPS } from "../../data/group-names";
+import { ruleSets } from "../../data/rule-sets";
+import { serviceGroups } from "../../data/service-groups";
 
 const CUSTOM_GROUPS = [
     PROXY_GROUPS.NETWORK_TEST,
@@ -28,6 +28,14 @@ describe("Fork 定制回归", () => {
         const names = serviceGroups.map((group) => group.name);
         for (const name of CUSTOM_GROUPS) assert.ok(names.includes(name), name);
         assert.ok(names.indexOf(PROXY_GROUPS.OPENCODE) < names.indexOf(PROXY_GROUPS.AI_SERVICE));
+    });
+
+    it("谷歌中国策略组展示在谷歌服务之前", () => {
+        const names = serviceGroups.map((group) => group.name);
+        const china = names.indexOf(PROXY_GROUPS.GOOGLE_CN);
+        const google = names.indexOf(PROXY_GROUPS.GOOGLE);
+        assert.ok(china >= 0);
+        assert.equal(china + 1, google);
     });
 
     it("OpenCode 规则在开发者及 AI 总规则前", () => {

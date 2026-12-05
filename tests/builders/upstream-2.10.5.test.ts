@@ -3,8 +3,8 @@ import { describe, it } from "node:test";
 
 import { buildFeatureFlags } from "../../args/parse";
 import { analyzeNodes } from "../../analysis/classify";
-import { assembleConfig } from "../../builders/config";
-import { ruleSets } from "../../catalog/rule-sets";
+import { assembleConfig } from "../../builders/assemble";
+import { ruleSets } from "../../data/rule-sets";
 import type { ScriptArgs } from "../../types/args";
 import type { ProxyNode } from "../../types/proxy";
 

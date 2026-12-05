@@ -12,7 +12,7 @@ cd override-rules
 npm install
 ```
 
-我们使用 TypeScript 进行源码管理，核心逻辑分布在项目根目录的 `args/`、`analysis/`、`builders/`、`catalog/`、`domain/`、`types/`、`utils/` 与 `main.ts`。**请务必不要直接修改根目录下的 `.js` 和 `.yaml` 产物文件**。
+我们使用 TypeScript 进行源码管理，核心逻辑分布在项目根目录的 `args/`、`analysis/`、`builders/`、`data/`、`templates/`、`types/`、`utils/` 与 `main.ts`。**请务必不要直接修改根目录下的 `.js` 和 `.yaml` 产物文件**。
 
 类型检查由 TypeScript 7 原生编译器执行（`npm run typecheck`）；`devDependencies` 中的 `typescript` 6 仅作为 `typescript-eslint` 的运行时（该插件尚不兼容 TypeScript 7 的 API），不参与项目类型检查。构建阶段由 esbuild 完成 TypeScript 的类型擦除和打包，YAML 生成器由 `tsx` 执行。
 
@@ -48,12 +48,12 @@ UDP 默认值与 AI 补充规则开关也集中在 `ARG_DEFAULTS`（`forceUDP: 1
 
 ## 调整代理组
 
-如果你需要调整生成的代理组（Proxy Groups），或需要添加新的国家/地区节点分组，请编辑 `catalog/group-names.ts`、`catalog/icons.ts` 与 `catalog/service-groups.ts`。
+如果你需要调整生成的代理组（Proxy Groups），或需要添加新的国家/地区节点分组，请编辑 `data/group-names.ts`、`data/icons.ts` 与 `data/service-groups.ts`。
 
 **添加新的代理组名称：**
 
 ```typescript
-// catalog/group-names.ts
+// data/group-names.ts
 export const PROXY_GROUPS = {
     // ... 已有代理组 ...
     MY_CUSTOM_GROUP: "自定义代理组",
@@ -63,7 +63,7 @@ export const PROXY_GROUPS = {
 **（可选）为该组登记图标：**
 
 ```typescript
-// catalog/icons.ts
+// data/icons.ts
 export const ICONS = {
     // ... 已有图标 ...
     myCustomGroup: `${QURE}/MyIcon.png`,
@@ -72,10 +72,10 @@ export const ICONS = {
 
 **定义新的服务代理组：**
 
-服务代理组采用声明式目录，在 `catalog/service-groups.ts` 的 `serviceGroups` 数组中新增一条记录即可，**无需改动任何组装逻辑**：
+服务代理组采用声明式目录，在 `data/service-groups.ts` 的 `serviceGroups` 数组中新增一条记录即可，**无需改动任何组装逻辑**：
 
 ```typescript
-// catalog/service-groups.ts
+// data/service-groups.ts
 export const serviceGroups: ServiceGroupDef[] = [
     // ... 已有服务组 ...
     {
@@ -91,10 +91,10 @@ export const serviceGroups: ServiceGroupDef[] = [
 
 脚本会根据`countriesMeta`自动生成实际存在的代理组，因此只需修改国家/地区元数据即可。
 
-在 `catalog/countries.ts` 的 `countriesMeta` 中，你可以修改节点的正则匹配 `pattern` 以及代理组显示的 `icon`。`weight` 用于控制代理组在列表中的排序（越小越靠前）。
+在 `data/countries.ts` 的 `countriesMeta` 中，你可以修改节点的正则匹配 `pattern` 以及代理组显示的 `icon`。`weight` 用于控制代理组在列表中的排序（越小越靠前）。
 
 ```typescript
-// catalog/countries.ts
+// data/countries.ts
 export const countriesMeta: Record<string, CountryMeta> = {
     // ...
     印度尼西亚: {
@@ -107,10 +107,10 @@ export const countriesMeta: Record<string, CountryMeta> = {
 
 ## 自定义分流规则 (`rule-providers`和`rules`)
 
-若需要添加新的 Rule Provider（例如引入其他 GitHub 仓库或第三方链接的规则集），请在 `catalog/rule-sets.ts` 中配置：
+若需要添加新的 Rule Provider（例如引入其他 GitHub 仓库或第三方链接的规则集），请在 `data/rule-sets.ts` 中配置：
 
 ```typescript
-// catalog/rule-sets.ts
+// data/rule-sets.ts
 export const ruleSets = {
     // ...
     exampleProvider: {
@@ -128,8 +128,8 @@ export const ruleSets = {
 
 ```typescript
 // builders/rules.ts
-import { PROXY_GROUPS } from "../catalog/group-names";
-import { ruleSet } from "../catalog/rule-sets";
+import { PROXY_GROUPS } from "../data/group-names";
+import { ruleSet } from "../data/rule-sets";
 
 // 在 buildRules() 返回的数组中：
 ruleSet("exampleProvider", PROXY_GROUPS.MY_CUSTOM_GROUP),
