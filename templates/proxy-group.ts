@@ -66,7 +66,7 @@ function normalizeNodeSource(
 
 /**
  * 根据地区代理组类型生成对应的代理组。
- * groupType：0=select，1=url-test，2=load-balance。
+ * groupType：0=select，1=url-test，2=load-balance，3=fallback。
  */
 export function buildGroupByType({
     name,
@@ -96,6 +96,17 @@ export function buildGroupByType({
                 icon,
                 type: "load-balance",
                 strategy: "sticky-sessions",
+                url: SPEEDTEST_URL,
+                interval: 300,
+                tolerance: 50,
+                lazy: true,
+                ...source,
+            };
+        case 3:
+            return {
+                name,
+                icon,
+                type: "fallback",
                 url: SPEEDTEST_URL,
                 interval: 300,
                 tolerance: 50,

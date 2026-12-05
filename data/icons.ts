@@ -10,7 +10,7 @@ import { CDN_URL } from "./urls";
 const QURE = `${CDN_URL}/gh/Koolson/Qure@master/IconSet/Color`;
 
 /** 本仓库自带图标。 */
-const SELF = `${CDN_URL}/gh/powerfullz/override-rules@master/icons`;
+const SELF = `${CDN_URL}/gh/heroixinu/override-rules@main/icons`;
 
 /** shindgewongxj/WHATSINStash 图标集。 */
 const STASH = `${CDN_URL}/gh/shindgewongxj/WHATSINStash@master/icon`;
@@ -38,7 +38,7 @@ export const ICONS = {
     apple: `${QURE}/Apple_2.png`,
     google: `${MINI}/Google.png`,
     microsoft: `${SELF}/Microsoft_Copilot.png`,
-    onedrive: `${CDN_URL}/gh/heroixinu/override-rules@main/icons/Onedrive.png`,
+    onedrive: `${SELF}/Onedrive.png`,
     bingCopilot: `${SELF}/Microsoft_Copilot.png`,
     steamDownload: `${QURE}/Steam.png`,
     ptBtTracker: `${QURE}/Proxy.png`,
@@ -46,17 +46,13 @@ export const ICONS = {
     xbox: `${QURE}/Xbox.png`,
     github: `${QURE}/GitHub.png`,
     bilibili: `${QURE}/bilibili.png`,
-    bahamut: `${QURE}/Bahamut.png`,
     youtube: `${QURE}/YouTube.png`,
-    twitch: `${QURE}/Twitch.png`,
     netflix: `${QURE}/Netflix.png`,
     tiktok: `${QURE}/TikTok.png`,
     spotify: `${QURE}/Spotify.png`,
     telegram: `${SELF}/Telegram.png`,
     twitter: `${QURE}/Twitter.png`,
     weibo: `${QURE}/Weibo.png`,
-    truthSocial: `${SELF}/Truth_Social.png`,
-    ehentai: `${SELF}/Ehentai.png`,
     pikpak: `${SELF}/PikPak.png`,
     sogouInput: `${SELF}/Sougou.png`,
     tailscale: `${SELF}/Tailscale.png`,

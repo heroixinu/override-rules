@@ -20,8 +20,8 @@ export interface ScriptArgs {
     aiservices?: string;
 }
 
-/** 地区代理组类型：0=select（手动选择），1=url-test（自动测速），2=load-balance（负载均衡）。 */
-export type GroupType = 0 | 1 | 2;
+/** 地区代理组类型：0=select（手动选择），1=url-test（自动测速），2=load-balance（负载均衡），3=fallback（故障转移）。 */
+export type GroupType = 0 | 1 | 2 | 3;
 
 /** 去广告规则来源：0=关闭，1=adrules.top，2=217heidai，3=AWAvenue。 */
 export type AdblockSource = 0 | 1 | 2 | 3;

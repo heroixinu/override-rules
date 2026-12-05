@@ -6,6 +6,7 @@ import { buildRules } from "../../builders/rules";
 import { snifferConfig } from "../../builders/sniffer";
 import { buildTunConfig } from "../../builders/tun";
 import { PROXY_GROUPS } from "../../data/group-names";
+import { ICONS } from "../../data/icons";
 import { ruleSets } from "../../data/rule-sets";
 import { serviceGroups } from "../../data/service-groups";
 
@@ -109,5 +110,8 @@ describe("Fork 定制回归", () => {
         assert.equal(snifferConfig["override-destination"], true);
         assert.ok(snifferConfig["skip-domain"].includes("+.oray.com"));
         assert.ok(snifferConfig["skip-domain"].includes("+.sunlogin.net"));
+        for (const iconUrl of Object.values(ICONS)) {
+            assert.ok(!iconUrl.includes("powerfullz/override-rules"), iconUrl);
+        }
     });
 });

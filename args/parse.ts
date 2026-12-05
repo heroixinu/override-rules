@@ -8,13 +8,13 @@ import type { AdblockSource, FeatureFlags, ForceUDP, GroupType, ScriptArgs } fro
 
 /**
  * 解析 `grouptype` 参数，并向后兼容旧的 `loadbalance` 参数。
- * - `grouptype`：0=select，1=url-test，2=load-balance，优先级最高；
+ * - `grouptype`：0=select，1=url-test，2=load-balance，3=fallback，优先级最高；
  * - 仅当 `grouptype` 未指定（或非法）时，才回退到旧参数 `loadbalance`：true→2，false→1；
  * - 两者都不可用时回退为默认值。
  */
 function parseGroupType(args: ScriptArgs): GroupType {
     const raw = parseNumber(args.grouptype, Number.NaN);
-    if (raw === 0 || raw === 1 || raw === 2) return raw;
+    if (raw === 0 || raw === 1 || raw === 2 || raw === 3) return raw;
 
     if (typeof args.loadbalance !== "undefined") {
         return parseBool(args.loadbalance) ? 2 : 1;

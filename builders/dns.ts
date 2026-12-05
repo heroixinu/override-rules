@@ -129,6 +129,7 @@ function createBaseDnsConfig(mode: DnsConfig["enhanced-mode"], dnsIpv6Enabled: b
         ipv6: dnsIpv6Enabled,
         "prefer-h3": false,
         "enhanced-mode": mode,
+        "cache-algorithm": "arc",
         nameserver: [...DEFAULT_NAMESERVERS],
         fallback: [...DEFAULT_FALLBACK_DNS],
         ...(mode === "fake-ip" && { "fake-ip-filter": [...FAKE_IP_FILTER] }),

@@ -95,18 +95,11 @@ export const FAKE_IP_FILTER: readonly string[] = [
 ];
 
 /** 默认直连 DNS 服务器。 */
-export const DEFAULT_NAMESERVERS: readonly string[] = [
-    "system",
-    "223.5.5.5",
-    "119.29.29.29",
-    "180.184.1.1",
-];
+export const DEFAULT_NAMESERVERS: readonly string[] = ["223.5.5.5", "119.29.29.29", "180.184.1.1"];
 
 /** 默认回退 DNS 服务器。 */
 export const DEFAULT_FALLBACK_DNS: readonly string[] = [
-    "quic://dns0.eu",
+    "https://1.1.1.1/dns-query",
+    "tls://8.8.8.8:853",
     "https://dns.cloudflare.com/dns-query",
-    "https://dns.sb/dns-query",
-    "tcp://208.67.222.222",
-    "tcp://8.26.56.2",
 ];

@@ -56,6 +56,29 @@ describe("buildGroupByType", () => {
         assert.equal(group.type === "load-balance" && group.strategy, "sticky-sessions");
     });
 
+    it("groupType=3 生成 fallback 组", () => {
+        const group = buildGroupByType({
+            name: "香港节点",
+            icon: "icon",
+            groupType: 3,
+            nodeSource: { proxies: ["a"] },
+        });
+        assert.equal(group.type, "fallback");
+        assert.equal(group.interval, 300);
+        assert.equal(group.tolerance, 50);
+        assert.equal(group.lazy, true);
+        assert.deepEqual(Object.keys(group), [
+            "name",
+            "icon",
+            "type",
+            "url",
+            "interval",
+            "tolerance",
+            "lazy",
+            "proxies",
+        ]);
+    });
+
     it("正则模式下的 nodeSource 键顺序稳定", () => {
         const group = buildGroupByType({
             name: "香港节点",
@@ -78,7 +101,7 @@ describe("buildGroupByType", () => {
     });
 
     it("空 nodeSource 回退到 DIRECT", () => {
-        for (const groupType of [0, 1, 2] as const) {
+        for (const groupType of [0, 1, 2, 3] as const) {
             const group = buildGroupByType({
                 name: "香港节点",
                 icon: "icon",
