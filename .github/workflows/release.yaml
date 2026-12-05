@@ -295,5 +295,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}/convert.min.js"
-          curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@dist/manifest.json"
+          for path in \
+            "@dist/convert.min.js" \
+            "@dist/convert.js" \
+            "@dist/manifest.json"; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}${path}" || true
+          done
+
+          for file in ruleset/*.list; do
+            [ -f "$file" ] || continue
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/${file}" || true
+          done

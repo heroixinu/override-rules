@@ -134,3 +134,20 @@ jobs:
           # Force push the preview branch
           git remote add origin "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push -f -u origin preview
+
+      - name: Purge jsDelivr preview cache
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+
+          for path in \
+            "@preview/convert.min.js" \
+            "@preview/convert.js" \
+            "@preview/manifest.json"; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}${path}" || true
+          done
+
+          for file in ruleset/*.list; do
+            [ -f "$file" ] || continue
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/${file}" || true
+          done
