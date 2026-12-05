@@ -134,7 +134,8 @@ export type RuleSetKey = keyof typeof ruleSets;
  * 生成一条 `RULE-SET` 规则。
  * @param key - 规则集名称，必须是已注册的 `RuleSetKey`
  * @param target - 命中的目标策略组或动作（DIRECT/REJECT 等）
+ * @param noResolve - 是否附加 `no-resolve`（用于包含 IP 规则的混合规则集，避免提前触发 DNS 解析）
  */
-export function ruleSet(key: RuleSetKey, target: string): string {
-    return `RULE-SET,${key},${target}`;
+export function ruleSet(key: RuleSetKey, target: string, noResolve = false): string {
+    return noResolve ? `RULE-SET,${key},${target},no-resolve` : `RULE-SET,${key},${target}`;
 }

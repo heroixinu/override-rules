@@ -98,7 +98,6 @@ export function buildGroupByType({
                 strategy: "sticky-sessions",
                 url: SPEEDTEST_URL,
                 interval: 300,
-                tolerance: 50,
                 lazy: true,
                 ...source,
             };
@@ -109,7 +108,6 @@ export function buildGroupByType({
                 type: "fallback",
                 url: SPEEDTEST_URL,
                 interval: 300,
-                tolerance: 50,
                 lazy: true,
                 ...source,
             };
@@ -184,7 +182,6 @@ export function fallbackGroup(
         url: SPEEDTEST_URL,
         ...normalizeNodeSource(candidates),
         interval: 300,
-        tolerance: 50,
         lazy: true,
     };
 }

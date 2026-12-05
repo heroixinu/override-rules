@@ -53,6 +53,67 @@ jobs:
       - name: Verify reproducible artifacts build
         run: npm run artifacts
 
+      - name: Validate generated configs with Mihomo core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="/tmp/mihomo-ci"
+          mkdir -p "$WORK_DIR"
+
+          ASSET_URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+            | node -e '
+              const d = JSON.parse(require("fs").readFileSync(0, "utf8"));
+              const a = d.assets.find((x) => /^mihomo-linux-amd64-v\d+\.\d+\.\d+\.gz$/.test(x.name));
+              if (!a) throw new Error("Mihomo linux-amd64 asset not found");
+              console.log(a.browser_download_url);
+            ')
+          curl -fsSL "$ASSET_URL" | gunzip > "$WORK_DIR/mihomo"
+          chmod +x "$WORK_DIR/mihomo"
+          "$WORK_DIR/mihomo" -v
+
+          curl -fsSL https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat -o "$WORK_DIR/geoip.dat"
+          curl -fsSL https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat -o "$WORK_DIR/geosite.dat"
+
+          cat > "$WORK_DIR/mock_proxies.yaml" <<'EOF'
+          proxies:
+            - name: 香港01
+              type: socks5
+              server: 127.0.0.1
+              port: 1080
+            - name: 台湾01
+              type: socks5
+              server: 127.0.0.1
+              port: 1081
+            - name: 新加坡01
+              type: socks5
+              server: 127.0.0.1
+              port: 1082
+            - name: 日本01
+              type: socks5
+              server: 127.0.0.1
+              port: 1083
+            - name: 美国01
+              type: socks5
+              server: 127.0.0.1
+              port: 1084
+            - name: 香港 0.2x 大流量
+              type: socks5
+              server: 127.0.0.1
+              port: 1085
+          EOF
+
+          for cfg in \
+            yamls/config_gt-0_adblock-3_ipv6-0_full-0_keepalive-0_fakeip-0_quic-0_tun-0.yaml \
+            yamls/config_gt-1_adblock-2_ipv6-1_full-1_keepalive-1_fakeip-1_quic-1_tun-1.yaml \
+            yamls/config_gt-2_adblock-3_ipv6-0_full-0_keepalive-0_fakeip-0_quic-0_tun-0.yaml \
+            yamls/config_gt-3_adblock-0_ipv6-1_full-0_keepalive-0_fakeip-1_quic-0_tun-1.yaml; do
+            echo "=== Testing $cfg ==="
+            cat "$WORK_DIR/mock_proxies.yaml" "$cfg" > "$WORK_DIR/test.yaml"
+            "$WORK_DIR/mihomo" -t -d "$WORK_DIR" -f "$WORK_DIR/test.yaml"
+          done
+
   release:
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

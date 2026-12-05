@@ -2,6 +2,8 @@
  * DNS 相关的静态默认值。
  */
 
+import { PROXY_GROUPS } from "./group-names";
+
 /**
  * 默认的 fake-ip 过滤域名列表：这些域名不会被 fake-ip 机制代理。
  */
@@ -97,9 +99,9 @@ export const FAKE_IP_FILTER: readonly string[] = [
 /** 默认直连 DNS 服务器。 */
 export const DEFAULT_NAMESERVERS: readonly string[] = ["223.5.5.5", "119.29.29.29", "180.184.1.1"];
 
-/** 默认回退 DNS 服务器。 */
+/** 默认回退 DNS 服务器（显式经由「故障转移」组出口，纯 IP 加密上游避免 bootstrap 依赖）。 */
 export const DEFAULT_FALLBACK_DNS: readonly string[] = [
-    "https://1.1.1.1/dns-query",
-    "tls://8.8.8.8:853",
-    "https://dns.cloudflare.com/dns-query",
+    `https://1.1.1.1/dns-query#${PROXY_GROUPS.FALLBACK}`,
+    `tls://8.8.8.8:853#${PROXY_GROUPS.FALLBACK}`,
+    `https://8.8.8.8/dns-query#${PROXY_GROUPS.FALLBACK}`,
 ];

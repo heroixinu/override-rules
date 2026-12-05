@@ -116,12 +116,13 @@ describe("buildDns", () => {
         assert.equal(dns.ipv6, true);
     });
 
-    it("默认 DNS 启用 arc 缓存且使用国内公共 DNS 与 DoH/DoT 回退", () => {
+    it("默认 DNS 启用 arc 缓存且使用国内公共 DNS 与走故障转移的 DoH/DoT 回退", () => {
         const dns = buildDns({ fakeIPEnabled: false, dnsIpv6Enabled: false });
         assert.equal(dns["cache-algorithm"], "arc");
         assert.ok(!dns.nameserver.includes("system"));
-        assert.ok(dns.fallback.includes("https://1.1.1.1/dns-query"));
-        assert.ok(dns.fallback.includes("tls://8.8.8.8:853"));
+        assert.ok(dns.fallback.includes("https://1.1.1.1/dns-query#故障转移"));
+        assert.ok(dns.fallback.includes("tls://8.8.8.8:853#故障转移"));
+        assert.ok(dns.fallback.includes("https://8.8.8.8/dns-query#故障转移"));
     });
 });
 

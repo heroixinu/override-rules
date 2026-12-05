@@ -54,6 +54,9 @@ describe("buildGroupByType", () => {
         });
         assert.equal(group.type, "load-balance");
         assert.equal(group.type === "load-balance" && group.strategy, "sticky-sessions");
+        assert.equal(group.type === "load-balance" && group.interval, 300);
+        assert.equal(group.type === "load-balance" && group.lazy, true);
+        assert.ok(!("tolerance" in group));
     });
 
     it("groupType=3 生成 fallback 组", () => {
@@ -65,15 +68,14 @@ describe("buildGroupByType", () => {
         });
         assert.equal(group.type, "fallback");
         assert.equal(group.interval, 300);
-        assert.equal(group.tolerance, 50);
         assert.equal(group.lazy, true);
+        assert.ok(!("tolerance" in group));
         assert.deepEqual(Object.keys(group), [
             "name",
             "icon",
             "type",
             "url",
             "interval",
-            "tolerance",
             "lazy",
             "proxies",
         ]);
@@ -206,8 +208,8 @@ describe("固定结构代理组", () => {
     it("fallbackGroup 键顺序", () => {
         const group = fallbackGroup("n", "i", ["a"]);
         assert.equal(group.interval, 300);
-        assert.equal(group.tolerance, 50);
         assert.equal(group.lazy, true);
+        assert.ok(!("tolerance" in group));
         assert.deepEqual(Object.keys(group), [
             "name",
             "icon",
@@ -215,7 +217,6 @@ describe("固定结构代理组", () => {
             "url",
             "proxies",
             "interval",
-            "tolerance",
             "lazy",
         ]);
     });

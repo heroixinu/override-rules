@@ -106,6 +106,38 @@ describe("buildRules", () => {
         assert.ok(games > xbox && games > steam);
     });
 
+    it("GEOSITE,private 位于 GEOIP,private 之前，BlockHttpDNS 附带 no-resolve", () => {
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
+        const geoSitePrivate = rules.indexOf("GEOSITE,private,DIRECT");
+        const geoIpPrivate = rules.indexOf("GEOIP,private,DIRECT,no-resolve");
+
+        assert.ok(geoSitePrivate >= 0);
+        assert.equal(geoSitePrivate + 1, geoIpPrivate);
+        assert.ok(rules.includes("RULE-SET,BlockHttpDNS,HTTPDNS,no-resolve"));
+        assert.ok(!rules.includes("RULE-SET,BlockHttpDNS,HTTPDNS"));
+    });
+
+    it("Bilibili 与 Weibo 规则优先于通用 cn 直连且位于广告过滤之后", () => {
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
+        const adFilter = rules.indexOf("RULE-SET,AdditionalFilter,广告拦截");
+        const bilibili = rules.indexOf("GEOSITE,bilibili,哔哩哔哩");
+        const weibo = rules.indexOf("RULE-SET,Weibo,新浪微博");
+        const cn = rules.indexOf("GEOSITE,cn,DIRECT");
+
+        assert.ok(adFilter >= 0 && bilibili > adFilter && weibo > adFilter);
+        assert.ok(bilibili < cn && weibo < cn);
+    });
+
     it("以 MATCH 收尾", () => {
         const rules = buildRules({
             quicEnabled: true,

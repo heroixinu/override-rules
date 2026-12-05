@@ -192,7 +192,8 @@ proxies:
 
 - `sniffer.override-destination` 默认启用为 `true`（同时在 `skip-domain` 中排除向日葵与贝锐花生壳域名），避免 RedirHost 下共享 Anycast IP 的域名碰撞或无法进行代理端远程解析。
 - 「广告拦截」与「HTTPDNS」策略组均提供 `PASS` 选项：若希望绕过拦截并继续匹配后续规则，请在面板中选择 `PASS`（而非 `DIRECT`）。
-- 自动测速 / 负载均衡 / 故障转移组默认采用 `interval: 300`、`tolerance: 50`、`lazy: true`，降低无效测速与频繁切换。
+- 自动测速组默认采用 `interval: 300`、`tolerance: 50`、`lazy: true`；负载均衡与故障转移组采用 `interval: 300`、`lazy: true`（不设置冗余的 `tolerance`），降低无效测速与频繁切换。
+- `BlockHttpDNS` 规则附带 `no-resolve` 避免提前触发 DNS 解析，`GEOSITE,private,DIRECT` 置于 `GEOIP,private,DIRECT,no-resolve` 之前，且 `Bilibili` / `Weibo` 规则优先于 `GEOSITE,cn,DIRECT`；默认回退 DNS 通过 `#故障转移` 出口使用纯 IP DoH/DoT（`1.1.1.1`、`8.8.8.8`）。
 - 原外部 YAML 规则集（`RegionDetection`、`Speedtest`、`Developer`、`Game`、`PayPal`、`Amazon`、`eBay`、`Shopify`、`OneDrive`、`Bing`、`GFWList`）已迁移为内置 `GEOSITE` 规则，原 `VoWiFiCarriers` 非通用条目已合并至 `ruleset/VoWiFi.list`，并移除未使用的 `EHentai` Rule Provider。
 
 使用 OpenClash 大陆 IP 绕过时，防火墙层可能先放行目标 IP；此时即使有显式规则，连接也未必进入 Mihomo。若需要手动切换出口，应检查绕过例外列表及实际连接日志。
