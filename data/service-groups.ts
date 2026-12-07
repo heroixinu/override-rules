@@ -130,6 +130,11 @@ export const serviceGroups: ServiceGroupDef[] = [
         proxies: (ctx) => ctx.lists.defaultProxiesDirect,
     },
     {
+        name: PROXY_GROUPS.XUNLEI,
+        icon: ICONS.xunlei,
+        proxies: () => ["DIRECT", "REJECT"],
+    },
+    {
         name: PROXY_GROUPS.PT_BT_TRACKER,
         icon: ICONS.ptBtTracker,
         proxies: (ctx) => ctx.lists.defaultProxiesDirect,

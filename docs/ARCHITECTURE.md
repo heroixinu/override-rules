@@ -218,6 +218,8 @@ YAML 模式的特点：
 
 This fork preserves dedicated service groups for OpenCode (DIRECT-first), VoWiFi, region detection, developer services, payments, OneDrive, and other locally added policy groups. Rule order is defined by `builders/rules.ts` (`GEOSITE,private` precedes `GEOIP,private,no-resolve`, `BlockHttpDNS` uses `no-resolve`, and `Bilibili` / `Weibo` precede `GEOSITE,cn`); local DNS uses `prefer-h3: false`, `cache-algorithm: arc`, domestic public DNS defaults (`223.5.5.5`, `119.29.29.29`, `180.184.1.1`), pure-IP DoH/DoT fallback routed via `#故障转移` (`1.1.1.1`, `8.8.8.8`), and defaults to Redir-host with DNS IPv6 disabled; TUN uses `mips`, `sniffer.override-destination` is `true`, `AD_BLOCK` / `HTTPDNS` include `PASS`, `url-test` groups default to `interval: 300`, `tolerance: 50`, `lazy: true` while `load-balance` and `fallback` groups use `interval: 300`, `lazy: true` (with `grouptype=3` supporting `fallback` region groups), icons are self-hosted on this repository, built-in `GEOSITE` tags replace redundant external YAML rule providers (with carrier VoWiFi rules consolidated into `ruleset/VoWiFi.list`), and no global UDP/443 reject rule is emitted.
 
+「迅雷」由 `data/service-groups.ts` 声明为固定候选 `["DIRECT", "REJECT"]` 的选择组；`builders/rules.ts` 使用内置 `GEOSITE,xunlei`，位于前置广告过滤之后及 PT/BT、国内直连和静态资源规则之前。该规则不新增 Rule Provider，也不区分连接内的上传与下载方向。
+
 ## 2.10.2 上游同步
 
 新增 `adblock` 参数，默认 3（AWAvenue）；DNS 保留独立 `dnsipv6` 和禁用 H3，同时继承上游 `listen` 与 `proxy-server-nameserver`。FCM 交由常规规则分流，TUN MTU 为 9000；217heidai Lite 改用 dist 分支的 MRS 文件，各广告源独立缓存。

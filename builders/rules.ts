@@ -41,6 +41,7 @@ export function buildRules({
         `GEOSITE,bing,${PROXY_GROUPS.BING_COPILOT}`,
         ruleSet("SteamFix", PROXY_GROUPS.STEAM_DOWNLOAD),
         `GEOSITE,steam@cn,${PROXY_GROUPS.STEAM_DOWNLOAD}`,
+        `GEOSITE,xunlei,${PROXY_GROUPS.XUNLEI}`,
         `GEOSITE,category-pt,${PROXY_GROUPS.PT_BT_TRACKER}`,
         `GEOSITE,category-public-tracker,${PROXY_GROUPS.PT_BT_TRACKER}`,
         ruleSet("VoWiFi", PROXY_GROUPS.VOWIFI),

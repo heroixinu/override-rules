@@ -41,6 +41,7 @@ export const ICONS = {
     onedrive: `${SELF}/Onedrive.png`,
     bingCopilot: `${SELF}/Microsoft_Copilot.png`,
     steamDownload: `${QURE}/Steam.png`,
+    xunlei: `${QURE}/Download.png`,
     ptBtTracker: `${QURE}/Proxy.png`,
     vowifi: `${QURE}/Available_1.png`,
     xbox: `${QURE}/Xbox.png`,
