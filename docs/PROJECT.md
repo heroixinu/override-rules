@@ -2,7 +2,7 @@
 
 本仓库基于 `powerfullz/override-rules` 二次维护，主要面向 Mihomo / OpenClash 配置与 SubStore 覆写场景。
 
-当前维护重点是：保持规则结构简单、减少无意义策略组，并针对中国大陆网络环境优化国内直连、静态资源、Steam、PT/BT/Tracker 与 VoWiFi 分流。
+当前维护重点是：保持规则结构简单、减少无意义策略组，并针对中国大陆网络环境优化国内直连、静态资源、Steam、迅雷、PT/BT/Tracker 与 VoWiFi 分流。
 
 ## 主要特性
 
@@ -11,6 +11,7 @@
 - 中国大陆域名与 CDN 优先直连，避免被通用静态资源规则提前捕获。
 - 海外静态资源 / CDN 可单独进入「静态资源」策略组，便于选择代理、低倍率节点或直连。
 - Steam 下载、PT/BT/Tracker、VoWiFi 保留独立策略组，默认直连，同时允许手动切换出口。
+- 迅雷使用内置 GeoSite 独立分流，默认直连，可切换为拒绝连接，无需自维护域名规则集。
 - Apple / Microsoft 的中国可用域名优先直连，Google 中国可用域名进入默认直连且可切换代理的「谷歌中国」组，其余流量继续进入各自服务策略组。
 - 支持 Tailscale 出站、链式代理、动态国家/地区分组与常用 GeoSite / GeoIP 分流。
 
@@ -86,6 +87,7 @@ Final
 | **谷歌中国** | `DOMAIN,dl.google.com` + `DOMAIN-SUFFIX,googleapis.cn` + `DOMAIN-SUFFIX,xn--ngstr-lra8j.com` + `GEOSITE,google@cn` + `GEOSITE,google-cn` | 默认 `DIRECT`，可手动切换代理；优先于通用谷歌规则和静态资源规则。 |
 | **中国 IP 直连** | `GEOIP,cn` | 域名规则之后的 IP 层兜底。 |
 | **Steam下载代理** | `RULE-SET,SteamFix` + `GEOSITE,steam@cn` | 默认直连，可手动切换代理或地区节点。 |
+| **迅雷** | `GEOSITE,xunlei` | 默认 `DIRECT`，可切换为 `REJECT`，优先于 PT/BT 与国内直连规则。 |
 | **PT/BT/Tracker** | `GEOSITE,category-pt` + `GEOSITE,category-public-tracker` | 私有 PT 与公共 Tracker 统一进入该组，默认直连。 |
 | **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 匹配 ePDG / 3GPP 与主流运营商 VoWiFi 域名（已合并原 `VoWiFiCarriers` 补充条目），默认直连，可按运营商网络情况切换出口。 |
 | **静态资源** | `RULE-SET,StaticResources` + `RULE-SET,CDNResources` + `RULE-SET,AdditionalCDNResources` | 中国域名/CDN 已提前直连，剩余海外 CDN / 静态资源进入该组。 |
@@ -121,6 +123,12 @@ GEOSITE,steam@cn → Steam下载代理
 ```text
 GEOSITE,steam → 选择代理
 ```
+
+### 迅雷
+
+「迅雷」组使用 `GEOSITE,xunlei` 匹配上游维护的迅雷相关域名，位于广告过滤之后、PT/BT 与国内直连规则之前。候选仅为 `DIRECT`（默认）和 `REJECT`，不新增 Rule Provider。
+
+切换为 `REJECT` 会拒绝命中该组的新连接，可能同时影响登录、云盘和下载，并非仅拦截上传。直接使用 IP 的 P2P 连接可能不命中 GeoSite；如需验证限上传效果，应先断开已有连接并观察实际上传流量。
 
 ### PT / BT / Tracker
 
