@@ -50,6 +50,22 @@ describe("assembleConfig", () => {
         assert.deepEqual(global?.proxies, expected);
     });
 
+    it("迅雷始终生成一个默认直连、可拒绝的独立选择组", () => {
+        for (const result of [
+            run({}, CONFIG),
+            run({ regex: "true" }, CONFIG),
+            run({}, { proxies: [{ name: "NodeA" }] }),
+        ]) {
+            const groups = result["proxy-groups"] ?? [];
+            assert.equal(groups.filter((item) => item.name === "迅雷").length, 1);
+            const xunlei = group(result, PROXY_GROUPS.XUNLEI);
+            assert.equal(xunlei?.type, "select");
+            assert.deepEqual(xunlei?.proxies, ["DIRECT", "REJECT"]);
+            assert.ok(!xunlei?.["include-all"]);
+            assert.ok(result.rules?.includes("GEOSITE,xunlei,迅雷"));
+        }
+    });
+
     it("保留上游 proxies 与 hosts", () => {
         const result = run({}, CONFIG);
         assert.deepEqual(result.proxies, CONFIG.proxies);

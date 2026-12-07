@@ -138,6 +138,28 @@ describe("buildRules", () => {
         assert.ok(bilibili < cn && weibo < cn);
     });
 
+    it("迅雷使用内置 GeoSite，优先于 PT/BT、国内直连与静态资源", () => {
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
+        const xunlei = rules.indexOf("GEOSITE,xunlei,迅雷");
+        const adFilter = rules.indexOf("RULE-SET,AdditionalFilter,广告拦截");
+        assert.ok(adFilter >= 0 && xunlei > adFilter);
+        for (const rule of [
+            "GEOSITE,category-pt,PT/BT/Tracker",
+            "GEOSITE,category-public-tracker,PT/BT/Tracker",
+            "GEOSITE,cn,DIRECT",
+            "RULE-SET,StaticResources,静态资源",
+            "GEOIP,cn,DIRECT",
+        ]) {
+            assert.ok(rules.indexOf(rule) > xunlei, rule);
+        }
+        assert.equal(rules.filter((rule) => rule.endsWith(",迅雷")).length, 1);
+    });
+
     it("以 MATCH 收尾", () => {
         const rules = buildRules({
             quicEnabled: true,

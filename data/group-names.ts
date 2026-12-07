@@ -25,6 +25,7 @@ export const PROXY_GROUPS = {
     ONEDRIVE: "OneDrive",
     BING_COPILOT: "Bing/Copilot",
     STEAM_DOWNLOAD: "Steam下载代理",
+    XUNLEI: "迅雷",
     PT_BT_TRACKER: "PT/BT/Tracker",
     VOWIFI: "VoWiFi/WiFi Calling",
     AI_SERVICE: "AI服务",
