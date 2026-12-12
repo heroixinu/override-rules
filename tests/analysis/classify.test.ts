@@ -135,4 +135,59 @@ describe("analyzeNodes", () => {
         assert.equal(allLanding.regionLayout.mode, "flattened");
         assert.deepEqual(allLanding.regionLayout.flattenedNodes, []);
     });
+
+    it("正确识别 FRA 归属德国、CDG 归属法国、SGP 归属新加坡以及荷兰节点", () => {
+        const euSg = analyzeNodes(
+            [
+                { name: "Saltyfish.FRA" },
+                { name: "DMIT.FRA" },
+                { name: "Paris-CDG" },
+                { name: "SGP-01" },
+                { name: "AMS-01" },
+                { name: "NL-01" },
+            ],
+            1
+        );
+
+        assert.deepEqual(
+            euSg.countryNodes["德国"]?.map((n) => n.name),
+            ["Saltyfish.FRA", "DMIT.FRA"]
+        );
+        assert.deepEqual(
+            euSg.countryNodes["法国"]?.map((n) => n.name),
+            ["Paris-CDG"]
+        );
+        assert.deepEqual(
+            euSg.countryNodes["新加坡"]?.map((n) => n.name),
+            ["SGP-01"]
+        );
+        assert.deepEqual(
+            euSg.countryNodes["荷兰"]?.map((n) => n.name),
+            ["AMS-01", "NL-01"]
+        );
+    });
+
+    it("低倍率匹配防止误命中版本号、高倍率或 IP 地址", () => {
+        const lowCostCases = analyzeNodes(
+            [
+                { name: "香港 0.2x" },
+                { name: "日本 0.25x" },
+                { name: "美国 0.05倍" },
+                { name: "新加坡 0.5x" },
+                { name: "香港 0.50x" },
+                { name: "香港 10.2x" },
+                { name: "日本 20.5G" },
+                { name: "美国 v2.0.5" },
+                { name: "192.168.0.1" },
+                { name: "香港 0.55x" },
+                { name: "香港 0.6x" },
+            ],
+            1
+        );
+
+        assert.deepEqual(
+            lowCostCases.lowCostNodes.map((n) => n.name),
+            ["香港 0.2x", "日本 0.25x", "美国 0.05倍", "新加坡 0.5x", "香港 0.50x"]
+        );
+    });
 });

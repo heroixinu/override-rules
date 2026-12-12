@@ -50,7 +50,7 @@ export const countriesMeta: Record<string, CountryMeta> = {
     新加坡: {
         weight: 30,
         pattern:
-            "新加坡|坡|狮城|\\b(?:SG|sg)(?:[-_ ]?\\d+(?:[-_ ]?[A-Za-z]{2,})?)?\\b|Singapore|SINGAPORE|SIN|🇸🇬",
+            "新加坡|坡|狮城|\\b(?:SG|sg)(?:[-_ ]?\\d+(?:[-_ ]?[A-Za-z]{2,})?)?\\b|Singapore|SINGAPORE|SGP|SIN|🇸🇬",
         icon: `${QURE}/Singapore.png`,
     },
     日本: {
@@ -91,14 +91,20 @@ export const countriesMeta: Record<string, CountryMeta> = {
     德国: {
         weight: 70,
         pattern:
-            "德国|德|柏林|法兰克福|慕尼黑|Munich|\\b(?:DE|de)(?:[-_ ]?\\d+(?:[-_ ]?[A-Za-z]{2,})?)?\\b|Germany|GERMANY|DEU|MUC|🇩🇪",
+            "德国|德|柏林|法兰克福|慕尼黑|Munich|\\b(?:DE|de)(?:[-_ ]?\\d+(?:[-_ ]?[A-Za-z]{2,})?)?\\b|Germany|GERMANY|DEU|FRA|MUC|🇩🇪",
         icon: `${QURE}/Germany.png`,
         excludePattern: "瓜德罗普",
+    },
+    荷兰: {
+        weight: 75,
+        pattern:
+            "荷兰|阿姆斯特丹|Amsterdam|\\b(?:NL|nl)(?:[-_ ]?\\d+(?:[-_ ]?[A-Za-z]{2,})?)?\\b|Netherlands|NETHERLANDS|NLD|AMS|🇳🇱",
+        icon: `${QURE}/Netherlands.png`,
     },
     法国: {
         weight: 80,
         pattern:
-            "法国|法|巴黎|马赛|Marseille|\\b(?:FR|fr)(?:[-_ ]?\\d+(?:[-_ ]?[A-Za-z]{2,})?)?\\b|France|FRANCE|FRA|CDG|MRS|🇫🇷",
+            "法国|法|巴黎|马赛|Marseille|\\b(?:FR|fr)(?:[-_ ]?\\d+(?:[-_ ]?[A-Za-z]{2,})?)?\\b|France|FRANCE|CDG|MRS|🇫🇷",
         icon: `${QURE}/France.png`,
         excludePattern: "法属|布基纳法索|法罗",
     },

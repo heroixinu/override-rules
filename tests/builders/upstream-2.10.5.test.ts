@@ -35,7 +35,7 @@ describe("上游 2.10.5 合并回归", () => {
         const proxies = [{ name: "A" }];
         const disabled = run({}, proxies);
         const enabled = run({ aiservices: "true" }, proxies);
-        const aiRule = "RULE-SET,AIServices,AI服务";
+        const aiRule = "RULE-SET,AIServices,AI服务,no-resolve";
 
         assert.equal(disabled["rule-providers"]?.AIServices, undefined);
         assert.ok(!disabled.rules?.includes(aiRule));

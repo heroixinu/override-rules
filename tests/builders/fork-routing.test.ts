@@ -64,7 +64,7 @@ describe("Fork 定制回归", () => {
         for (const rule of [
             "GEOSITE,cn,DIRECT",
             "GEOSITE,apple@cn,DIRECT",
-            "RULE-SET,VoWiFi,VoWiFi/WiFi Calling",
+            "RULE-SET,VoWiFi,VoWiFi/WiFi Calling,no-resolve",
             "GEOSITE,category-ip-geo-detect,地区检测",
             "GEOSITE,onedrive,OneDrive",
             "GEOSITE,gfw,选择代理",

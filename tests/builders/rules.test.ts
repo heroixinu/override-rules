@@ -88,6 +88,27 @@ describe("buildRules", () => {
         assert.ok(googleCn < google);
     });
 
+    it("静态资源规则位于海外专属服务组之后、GFW 规则之前", () => {
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
+        const staticIdx = rules.indexOf("RULE-SET,StaticResources,静态资源");
+        const cdnIdx = rules.indexOf("RULE-SET,CDNResources,静态资源");
+        const additionalCdnIdx = rules.indexOf("RULE-SET,AdditionalCDNResources,静态资源");
+        const ai = rules.indexOf("GEOSITE,category-ai-!cn,AI服务");
+        const github = rules.indexOf("GEOSITE,github,Github");
+        const google = rules.indexOf("GEOSITE,google,谷歌服务");
+        const gfw = rules.indexOf("GEOSITE,gfw,选择代理");
+
+        assert.ok(staticIdx > ai && staticIdx > github && staticIdx > google);
+        assert.equal(staticIdx + 1, cdnIdx);
+        assert.equal(cdnIdx + 1, additionalCdnIdx);
+        assert.ok(additionalCdnIdx < gfw);
+    });
+
     it("游戏服务规则位于 Steam 与 Xbox 之后，开发者服务规则位于 cn 与 Github 之后", () => {
         const rules = buildRules({
             quicEnabled: false,
@@ -106,12 +127,12 @@ describe("buildRules", () => {
         assert.ok(games > xbox && games > steam);
     });
 
-    it("GEOSITE,private 位于 GEOIP,private 之前，BlockHttpDNS 附带 no-resolve", () => {
+    it("GEOSITE,private 位于 GEOIP,private 之前，BlockHttpDNS、VoWiFi 与 AIServices 附带 no-resolve", () => {
         const rules = buildRules({
             quicEnabled: false,
             hasTailscale: false,
             adblockSource: 2,
-            aiServicesEnabled: false,
+            aiServicesEnabled: true,
         });
         const geoSitePrivate = rules.indexOf("GEOSITE,private,DIRECT");
         const geoIpPrivate = rules.indexOf("GEOIP,private,DIRECT,no-resolve");
@@ -120,6 +141,10 @@ describe("buildRules", () => {
         assert.equal(geoSitePrivate + 1, geoIpPrivate);
         assert.ok(rules.includes("RULE-SET,BlockHttpDNS,HTTPDNS,no-resolve"));
         assert.ok(!rules.includes("RULE-SET,BlockHttpDNS,HTTPDNS"));
+        assert.ok(rules.includes("RULE-SET,VoWiFi,VoWiFi/WiFi Calling,no-resolve"));
+        assert.ok(!rules.includes("RULE-SET,VoWiFi,VoWiFi/WiFi Calling"));
+        assert.ok(rules.includes("RULE-SET,AIServices,AI服务,no-resolve"));
+        assert.ok(!rules.includes("RULE-SET,AIServices,AI服务"));
     });
 
     it("Bilibili 与 Weibo 规则优先于通用 cn 直连且位于广告过滤之后", () => {

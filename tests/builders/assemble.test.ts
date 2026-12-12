@@ -108,6 +108,11 @@ describe("assembleConfig", () => {
         // 服务组也直接使用展平节点，不再引用「选择代理」。
         assert.deepEqual(group(result, PROXY_GROUPS.GOOGLE)?.proxies, ["NodeA", "NodeB", "DIRECT"]);
         assert.deepEqual(group(result, PROXY_GROUPS.FINANCE)?.proxies, [
+            "NodeA",
+            "NodeB",
+            "DIRECT",
+        ]);
+        assert.deepEqual(group(result, PROXY_GROUPS.STEAM_DOWNLOAD)?.proxies, [
             "DIRECT",
             "NodeA",
             "NodeB",
@@ -204,6 +209,10 @@ describe("assembleConfig", () => {
             "DIRECT",
         ]);
         assert.deepEqual(group(result, PROXY_GROUPS.FINANCE)?.proxies, [
+            PROXY_GROUPS.LANDING,
+            "DIRECT",
+        ]);
+        assert.deepEqual(group(result, PROXY_GROUPS.STEAM_DOWNLOAD)?.proxies, [
             "DIRECT",
             PROXY_GROUPS.LANDING,
         ]);
@@ -234,6 +243,11 @@ describe("assembleConfig", () => {
         assert.equal(google?.["exclude-filter"], "^(?:落地A)$");
         assert.deepEqual(google?.proxies, [PROXY_GROUPS.LANDING, PROXY_GROUPS.LOW_COST, "DIRECT"]);
         assert.deepEqual(group(result, PROXY_GROUPS.FINANCE)?.proxies, [
+            PROXY_GROUPS.LANDING,
+            PROXY_GROUPS.LOW_COST,
+            "DIRECT",
+        ]);
+        assert.deepEqual(group(result, PROXY_GROUPS.STEAM_DOWNLOAD)?.proxies, [
             "DIRECT",
             PROXY_GROUPS.LANDING,
             PROXY_GROUPS.LOW_COST,
@@ -250,22 +264,38 @@ describe("assembleConfig", () => {
         ]);
     });
 
-    it("谷歌中国默认直连且支持代理选择", () => {
+    it("海外及 Fallback 域名策略组默认代理优先且保留 DIRECT 选项", () => {
         const result = run({}, CONFIG);
-        const googleCN = group(result, PROXY_GROUPS.GOOGLE_CN);
-        assert.equal(googleCN?.type, "select");
-        assert.equal(googleCN?.proxies?.[0], "DIRECT");
-        assert.ok(googleCN?.proxies?.includes(PROXY_GROUPS.SELECT));
+        for (const name of [
+            PROXY_GROUPS.GOOGLE_CN,
+            PROXY_GROUPS.OPENCODE,
+            PROXY_GROUPS.ONEDRIVE,
+            PROXY_GROUPS.FINANCE,
+            PROXY_GROUPS.PAYMENT_ECOMMERCE,
+            PROXY_GROUPS.GAME_SERVICE,
+        ]) {
+            const target = group(result, name);
+            assert.equal(target?.type, "select", name);
+            assert.equal(target?.proxies?.[0], PROXY_GROUPS.SELECT, name);
+            assert.ok(target?.proxies?.includes("DIRECT"), name);
+        }
         assert.deepEqual(group(run({}, { proxies: [] }), PROXY_GROUPS.GOOGLE_CN)?.proxies, [
             "DIRECT",
         ]);
     });
 
-    it("OpenCode 默认使用 DIRECT，且保留手动切换候选", () => {
+    it("国内及专用直连组保持默认 DIRECT 优先", () => {
         const result = run({}, CONFIG);
-        const openCode = group(result, PROXY_GROUPS.OPENCODE);
-        assert.equal(openCode?.proxies?.[0], "DIRECT");
-        assert.ok(openCode?.proxies?.includes(PROXY_GROUPS.SELECT));
+        for (const name of [
+            PROXY_GROUPS.STEAM_DOWNLOAD,
+            PROXY_GROUPS.PT_BT_TRACKER,
+            PROXY_GROUPS.VOWIFI,
+            PROXY_GROUPS.BILIBILI,
+            PROXY_GROUPS.WEIBO,
+        ]) {
+            const target = group(result, name);
+            assert.equal(target?.proxies?.[0], "DIRECT", name);
+        }
     });
 
     it("regex=true 时手动选择组使用 include-all，不枚举节点名称", () => {

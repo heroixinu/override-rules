@@ -62,7 +62,7 @@ export const serviceGroups: ServiceGroupDef[] = [
     {
         name: PROXY_GROUPS.GAME_SERVICE,
         icon: ICONS.gameService,
-        proxies: (ctx) => ctx.lists.defaultProxiesDirect,
+        proxies: (ctx) => ctx.lists.defaultProxies,
     },
     {
         name: PROXY_GROUPS.HTTPDNS,
@@ -72,12 +72,12 @@ export const serviceGroups: ServiceGroupDef[] = [
     {
         name: PROXY_GROUPS.PAYMENT_ECOMMERCE,
         icon: ICONS.payment,
-        proxies: (ctx) => ctx.lists.defaultProxiesDirect,
+        proxies: (ctx) => ctx.lists.defaultProxies,
     },
     {
         name: PROXY_GROUPS.OPENCODE,
         icon: ICONS.opencode,
-        proxies: (ctx) => ctx.lists.defaultProxiesDirect,
+        proxies: (ctx) => ctx.lists.defaultProxies,
     },
     {
         name: PROXY_GROUPS.AI_SERVICE,
@@ -92,7 +92,7 @@ export const serviceGroups: ServiceGroupDef[] = [
     {
         name: PROXY_GROUPS.FINANCE,
         icon: ICONS.finance,
-        proxies: (ctx) => ctx.lists.defaultProxiesDirect,
+        proxies: (ctx) => ctx.lists.defaultProxies,
     },
     {
         name: PROXY_GROUPS.APPLE,
@@ -102,7 +102,7 @@ export const serviceGroups: ServiceGroupDef[] = [
     {
         name: PROXY_GROUPS.GOOGLE_CN,
         icon: ICONS.google,
-        proxies: (ctx) => ctx.lists.defaultProxiesDirect,
+        proxies: (ctx) => ctx.lists.defaultProxies,
     },
     {
         name: PROXY_GROUPS.GOOGLE,
@@ -117,7 +117,7 @@ export const serviceGroups: ServiceGroupDef[] = [
     {
         name: PROXY_GROUPS.ONEDRIVE,
         icon: ICONS.onedrive,
-        proxies: (ctx) => ctx.lists.defaultProxiesDirect,
+        proxies: (ctx) => ctx.lists.defaultProxies,
     },
     {
         name: PROXY_GROUPS.BING_COPILOT,
