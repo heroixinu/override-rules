@@ -29,6 +29,8 @@ describe("buildGroupByType", () => {
             nodeSource: { proxies: ["a"] },
         });
         assert.equal(group.type, "url-test");
+        assert.equal(group.url, "https://cp.cloudflare.com/generate_204");
+        assert.equal(group.type === "url-test" && group["expected-status"], 204);
         assert.equal(group.interval, 300);
         assert.equal(group.tolerance, 50);
         assert.equal(group.lazy, true);
@@ -38,6 +40,7 @@ describe("buildGroupByType", () => {
             "icon",
             "type",
             "url",
+            "expected-status",
             "interval",
             "tolerance",
             "lazy",
@@ -53,6 +56,11 @@ describe("buildGroupByType", () => {
             nodeSource: { proxies: ["a"] },
         });
         assert.equal(group.type, "load-balance");
+        assert.equal(
+            group.type === "load-balance" && group.url,
+            "https://cp.cloudflare.com/generate_204"
+        );
+        assert.equal(group.type === "load-balance" && group["expected-status"], 204);
         assert.equal(group.type === "load-balance" && group.strategy, "sticky-sessions");
         assert.equal(group.type === "load-balance" && group.interval, 300);
         assert.equal(group.type === "load-balance" && group.lazy, true);
@@ -67,6 +75,11 @@ describe("buildGroupByType", () => {
             nodeSource: { proxies: ["a"] },
         });
         assert.equal(group.type, "fallback");
+        assert.equal(
+            group.type === "fallback" && group.url,
+            "https://cp.cloudflare.com/generate_204"
+        );
+        assert.equal(group.type === "fallback" && group["expected-status"], 204);
         assert.equal(group.interval, 300);
         assert.equal(group.lazy, true);
         assert.ok(!("tolerance" in group));
@@ -75,6 +88,7 @@ describe("buildGroupByType", () => {
             "icon",
             "type",
             "url",
+            "expected-status",
             "interval",
             "lazy",
             "proxies",
@@ -93,6 +107,7 @@ describe("buildGroupByType", () => {
             "icon",
             "type",
             "url",
+            "expected-status",
             "interval",
             "tolerance",
             "lazy",
@@ -190,6 +205,8 @@ describe("固定结构代理组", () => {
 
     it("urlTestGroup 键顺序", () => {
         const group = urlTestGroup("n", "i", ["a"]);
+        assert.equal(group.url, "https://cp.cloudflare.com/generate_204");
+        assert.equal(group["expected-status"], 204);
         assert.equal(group.interval, 300);
         assert.equal(group.tolerance, 50);
         assert.equal(group.lazy, true);
@@ -198,6 +215,7 @@ describe("固定结构代理组", () => {
             "icon",
             "type",
             "url",
+            "expected-status",
             "proxies",
             "interval",
             "tolerance",
@@ -207,6 +225,8 @@ describe("固定结构代理组", () => {
 
     it("fallbackGroup 键顺序", () => {
         const group = fallbackGroup("n", "i", ["a"]);
+        assert.equal(group.url, "https://cp.cloudflare.com/generate_204");
+        assert.equal(group["expected-status"], 204);
         assert.equal(group.interval, 300);
         assert.equal(group.lazy, true);
         assert.ok(!("tolerance" in group));
@@ -215,6 +235,7 @@ describe("固定结构代理组", () => {
             "icon",
             "type",
             "url",
+            "expected-status",
             "proxies",
             "interval",
             "lazy",

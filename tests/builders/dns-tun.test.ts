@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { buildDns } from "../../builders/dns";
 import { buildTunConfig } from "../../builders/tun";
+import { FAKE_IP_FILTER } from "../../data/dns";
 
 describe("buildDns", () => {
     it("fake-ip 模式包含 fake-ip-filter", () => {
@@ -123,6 +124,13 @@ describe("buildDns", () => {
         assert.ok(dns.fallback.includes("https://1.1.1.1/dns-query#故障转移"));
         assert.ok(dns.fallback.includes("tls://8.8.8.8:853#故障转移"));
         assert.ok(dns.fallback.includes("https://8.8.8.8/dns-query#故障转移"));
+    });
+
+    it("FAKE_IP_FILTER 拼写正确且无重复或已失效域名", () => {
+        assert.ok(FAKE_IP_FILTER.includes("dlg.io.mi.com"));
+        assert.ok(!FAKE_IP_FILTER.includes("dig.io.mi.com"));
+        assert.ok(!FAKE_IP_FILTER.includes("*.xiami.com"));
+        assert.equal(new Set(FAKE_IP_FILTER).size, FAKE_IP_FILTER.length);
     });
 });
 

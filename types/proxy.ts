@@ -34,6 +34,7 @@ export interface SelectProxyGroup extends BaseProxyGroup {
 export interface UrlTestProxyGroup extends BaseProxyGroup {
     type: "url-test";
     url: string;
+    "expected-status": number;
     interval: number;
     tolerance: number;
     lazy: boolean;
@@ -42,6 +43,7 @@ export interface UrlTestProxyGroup extends BaseProxyGroup {
 interface LoadBalanceProxyGroup extends BaseProxyGroup {
     type: "load-balance";
     url: string;
+    "expected-status": number;
     interval: number;
     lazy: boolean;
     strategy: LoadBalanceStrategy;
@@ -50,6 +52,7 @@ interface LoadBalanceProxyGroup extends BaseProxyGroup {
 export interface FallbackProxyGroup extends BaseProxyGroup {
     type: "fallback";
     url: string;
+    "expected-status": number;
     interval: number;
     lazy: boolean;
 }
