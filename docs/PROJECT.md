@@ -12,7 +12,7 @@
 - 海外静态资源 / CDN 可单独进入「静态资源」策略组，便于选择代理、低倍率节点或直连。
 - Steam 下载、PT/BT/Tracker、VoWiFi 保留独立策略组，默认直连，同时允许手动切换出口。
 - 迅雷使用内置 GeoSite 独立分流，默认直连，可切换为拒绝连接，无需自维护域名规则集。
-- Apple / Microsoft 的中国可用域名优先直连，Google 中国可用域名进入默认直连且可切换代理的「谷歌中国」组，其余流量继续进入各自服务策略组。
+- Apple / Microsoft 的中国可用域名优先直连，Google 中国可用域名进入默认代理优先且可切换直连的「谷歌中国」组，其余流量继续进入各自服务策略组。
 - 支持 Tailscale 出站、链式代理、动态国家/地区分组与常用 GeoSite / GeoIP 分流。
 
 ## 使用方法
@@ -68,9 +68,9 @@ Mihomo 规则按顺序优先匹配，因此规则位置本身就是策略的一�
   ↓
 中国域名优先直连
   ↓
-静态资源 / 海外 CDN
-  ↓
 各海外服务策略组
+  ↓
+静态资源 / 海外 CDN
   ↓
 GFWList
   ↓
@@ -84,13 +84,13 @@ Final
 | 策略组 / 行为 | 实际匹配规则 | 说明 |
 | --- | --- | --- |
 | **中国域名直连** | `GEOSITE,apple@cn`、`GEOSITE,microsoft@cn`、`GEOSITE,cn` | `DIRECT`，优先于通用静态资源规则。 |
-| **谷歌中国** | `DOMAIN,dl.google.com` + `DOMAIN-SUFFIX,googleapis.cn` + `DOMAIN-SUFFIX,xn--ngstr-lra8j.com` + `GEOSITE,google@cn` + `GEOSITE,google-cn` | 默认 `DIRECT`，可手动切换代理；优先于通用谷歌规则和静态资源规则。 |
+| **谷歌中国** | `DOMAIN,dl.google.com` + `DOMAIN-SUFFIX,googleapis.cn` + `DOMAIN-SUFFIX,xn--ngstr-lra8j.com` + `GEOSITE,google@cn` + `GEOSITE,google-cn` | 默认代理优先（保留 `DIRECT` 选项），避免 Fallback 海外 IP 直连慢速/超时；优先于通用谷歌规则和静态资源规则。 |
 | **中国 IP 直连** | `GEOIP,cn` | 域名规则之后的 IP 层兜底。 |
 | **Steam下载代理** | `RULE-SET,SteamFix` + `GEOSITE,steam@cn` | 默认直连，可手动切换代理或地区节点。 |
 | **迅雷** | `GEOSITE,xunlei` | 默认 `DIRECT`，可切换为 `REJECT`，优先于 PT/BT 与国内直连规则。 |
 | **PT/BT/Tracker** | `GEOSITE,category-pt` + `GEOSITE,category-public-tracker` | 私有 PT 与公共 Tracker 统一进入该组，默认直连。 |
-| **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 匹配 ePDG / 3GPP 与主流运营商 VoWiFi 域名（已合并原 `VoWiFiCarriers` 补充条目），默认直连，可按运营商网络情况切换出口。 |
-| **静态资源** | `RULE-SET,StaticResources` + `RULE-SET,CDNResources` + `RULE-SET,AdditionalCDNResources` | 中国域名/CDN 已提前直连，剩余海外 CDN / 静态资源进入该组。 |
+| **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 匹配 ePDG / 3GPP 与主流运营商 VoWiFi 域名（含 `no-resolve`，已合并原 `VoWiFiCarriers` 补充条目），默认直连，可按运营商网络情况切换出口。 |
+| **静态资源** | `RULE-SET,StaticResources` + `RULE-SET,CDNResources` + `RULE-SET,AdditionalCDNResources` | 置于海外专属服务组之后、`GEOSITE,gfw` 之前，避免抢先命中导致主站与静态资源出口地区分裂。 |
 | **开发者服务** | `GEOSITE,category-dev` | 置于 `GEOSITE,cn` 与 `GEOSITE,github` 之后，避免误拦国内及 Apple 推送域名。 |
 | **游戏服务** | `GEOSITE,category-games` | 置于 `GEOSITE,xbox` 与 `GEOSITE,steam` 之后，避免覆盖 Steam / Xbox 专属分流。 |
 | **苹果服务** | `GEOSITE,apple` | `apple@cn` 已提前直连，其余 Apple 流量进入该组。 |
@@ -105,9 +105,9 @@ Final
 
 「静态资源」组用于图片、视频、音频、字体、JS、CSS、对象存储以及常见 CDN 流量。
 
-当前规则会先执行中国直连层，因此中国大陆域名和可识别的国内 CDN 优先 `DIRECT`；未命中中国规则的 Cloudflare、Akamai、Fastly 等海外 CDN / 静态资源才会继续进入「静态资源」策略组。
+当前规则会先匹配中国直连层与海外专属服务组（`AI服务`、`Youtube`、`Github`、`Netflix`、`Spotify`、`TikTok`、`苹果/微软/谷歌服务` 等），未被上述服务组捕获的海外 CDN / 静态资源再进入「静态资源」策略组，防止主站与静态资源出口地区分裂。
 
-这样可以把国内 CDN 保持本地直连，同时仍允许海外静态资源使用代理、低倍率节点或其它出口。
+这样可以把国内 CDN 保持本地直连、专属服务维持一致出口，同时仍允许其余海外静态资源使用代理、低倍率节点或其它出口。
 
 ### Steam 下载
 
@@ -194,14 +194,14 @@ proxies:
 
 ### 谷歌中国分流
 
-「谷歌中国」策略组展示在「谷歌服务」之前，默认 DIRECT，可手动选择代理节点或其他可用候选。`dl.google.com`、`googleapis.cn`、`xn--ngstr-lra8j.com` 与 `GEOSITE,google@cn`、`GEOSITE,google-cn` 均会在 `GEOSITE,cn` 之前被「谷歌中国」捕获，避免 `services.googleapis.cn` 等归属 `google-cn` 的域名被通用直连规则拦截。广告过滤等前置规则仍优先，普通谷歌服务分流保持不变。
+「谷歌中国」策略组展示在「谷歌服务」之前，默认代理优先（保留 `DIRECT` 选项），避免回退 DNS 解析到海外 IP 后走直连超时。`dl.google.com`、`googleapis.cn`、`xn--ngstr-lra8j.com` 与 `GEOSITE,google@cn`、`GEOSITE,google-cn` 均会在 `GEOSITE,cn` 之前被「谷歌中国」捕获，避免 `services.googleapis.cn` 等归属 `google-cn` 的域名被通用直连规则拦截。广告过滤等前置规则仍优先，普通谷歌服务分流保持不变。
 
 ### 嗅探、拦截组与测速参数
 
 - `sniffer.override-destination` 默认启用为 `true`（同时在 `skip-domain` 中排除向日葵与贝锐花生壳域名），避免 RedirHost 下共享 Anycast IP 的域名碰撞或无法进行代理端远程解析。
 - 「广告拦截」与「HTTPDNS」策略组均提供 `PASS` 选项：若希望绕过拦截并继续匹配后续规则，请在面板中选择 `PASS`（而非 `DIRECT`）。
-- 自动测速组默认采用 `interval: 300`、`tolerance: 50`、`lazy: true`；负载均衡与故障转移组采用 `interval: 300`、`lazy: true`（不设置冗余的 `tolerance`），降低无效测速与频繁切换。
-- `BlockHttpDNS` 规则附带 `no-resolve` 避免提前触发 DNS 解析，`GEOSITE,private,DIRECT` 置于 `GEOIP,private,DIRECT,no-resolve` 之前，且 `Bilibili` / `Weibo` 规则优先于 `GEOSITE,cn,DIRECT`；默认回退 DNS 通过 `#故障转移` 出口使用纯 IP DoH/DoT（`1.1.1.1`、`8.8.8.8`）。
+- 测速组与故障转移组统一使用 `https://cp.cloudflare.com/generate_204` 并设置 `expected-status: 204`；自动测速组默认采用 `interval: 300`、`tolerance: 50`、`lazy: true`，负载均衡与故障转移组采用 `interval: 300`、`lazy: true`（不设置冗余的 `tolerance`），降低无效测速、状态码误判与频繁切换。
+- `BlockHttpDNS`、`VoWiFi` 与 `AIServices` 规则均附带 `no-resolve` 避免提前触发 DNS 解析，`GEOSITE,private,DIRECT` 置于 `GEOIP,private,DIRECT,no-resolve` 之前，且 `Bilibili` / `Weibo` 规则优先于 `GEOSITE,cn,DIRECT`；默认回退 DNS 通过 `#故障转移` 出口使用纯 IP DoH/DoT（`1.1.1.1`、`8.8.8.8`）。
 - 原外部 YAML 规则集（`RegionDetection`、`Speedtest`、`Developer`、`Game`、`PayPal`、`Amazon`、`eBay`、`Shopify`、`OneDrive`、`Bing`、`GFWList`）已迁移为内置 `GEOSITE` 规则，原 `VoWiFiCarriers` 非通用条目已合并至 `ruleset/VoWiFi.list`，并移除未使用的 `EHentai` Rule Provider。
 
 使用 OpenClash 大陆 IP 绕过时，防火墙层可能先放行目标 IP；此时即使有显式规则，连接也未必进入 Mihomo。若需要手动切换出口，应检查绕过例外列表及实际连接日志。
