@@ -184,7 +184,7 @@ describe("assembleConfig", () => {
         assert.deepEqual(group(result, PROXY_GROUPS.AUTO)?.proxies, ["DIRECT"]);
         assert.deepEqual(group(result, PROXY_GROUPS.FALLBACK)?.proxies, ["DIRECT"]);
         assert.deepEqual(group(result, PROXY_GROUPS.GOOGLE)?.proxies, ["DIRECT"]);
-        assert.deepEqual(group(result, PROXY_GROUPS.FINANCE)?.proxies, ["DIRECT"]);
+        assert.deepEqual(group(result, PROXY_GROUPS.STEAM_DOWNLOAD)?.proxies, ["DIRECT"]);
 
         for (const item of groups) {
             if (item.proxies) {
@@ -508,5 +508,59 @@ describe("assembleConfig", () => {
         const result = run({ regex: "true" }, CONFIG);
         const weibo = group(result, PROXY_GROUPS.WEIBO);
         assert.equal(weibo?.["include-all"], true);
+    });
+
+    it("Telegram DC 子组紧随主组生成，默认跟随 Telegram 并在各模式下无悬空引用", () => {
+        const dcGroupNames = [
+            PROXY_GROUPS.TELEGRAM_US,
+            PROXY_GROUPS.TELEGRAM_EU,
+            PROXY_GROUPS.TELEGRAM_SG,
+        ];
+
+        const grouped = run({}, CONFIG);
+        const groupedNames = (grouped["proxy-groups"] ?? []).map((item) => item.name);
+        const tgIdx = groupedNames.indexOf(PROXY_GROUPS.TELEGRAM);
+        assert.ok(tgIdx >= 0);
+        assert.deepEqual(groupedNames.slice(tgIdx + 1, tgIdx + 4), dcGroupNames);
+
+        const tgProxies = group(grouped, PROXY_GROUPS.TELEGRAM)?.proxies ?? [];
+        for (const name of dcGroupNames) {
+            const dcGroup = group(grouped, name);
+            assert.equal(dcGroup?.type, "select", name);
+            assert.deepEqual(dcGroup?.proxies, [PROXY_GROUPS.TELEGRAM, ...tgProxies], name);
+        }
+
+        const flattened = run({}, { proxies: [{ name: "NodeA" }, { name: "NodeB" }] });
+        for (const name of dcGroupNames) {
+            assert.deepEqual(
+                group(flattened, name)?.proxies,
+                [PROXY_GROUPS.TELEGRAM, "NodeA", "NodeB", "DIRECT"],
+                name
+            );
+        }
+
+        const flattenedRegex = run(
+            { regex: "true" },
+            { proxies: [{ name: "香港01" }, { name: "落地A", "dialer-proxy": "前置代理" }] }
+        );
+        for (const name of dcGroupNames) {
+            const dcGroup = group(flattenedRegex, name);
+            assert.equal(dcGroup?.["include-all"], true, name);
+            assert.equal(dcGroup?.["exclude-filter"], "^(?:落地A)$", name);
+            assert.deepEqual(
+                dcGroup?.proxies,
+                [PROXY_GROUPS.TELEGRAM, PROXY_GROUPS.LANDING, PROXY_GROUPS.LOW_COST, "DIRECT"],
+                name
+            );
+        }
+
+        const emptyResult = run({}, { proxies: [] });
+        for (const name of dcGroupNames) {
+            assert.deepEqual(
+                group(emptyResult, name)?.proxies,
+                [PROXY_GROUPS.TELEGRAM, "DIRECT"],
+                name
+            );
+        }
     });
 });

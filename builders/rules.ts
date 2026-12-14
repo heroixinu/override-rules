@@ -14,6 +14,38 @@ export interface BuildRulesInput {
     aiServicesEnabled: boolean;
 }
 
+/**
+ * Telegram 按 DC（数据中心）分流规则：严格保持「IP-CIDR → IP-CIDR6 → IP-ASN」顺序，
+ * 避免宽泛 ASN 映射提前吞掉更具体的官方 CIDR 子网；全部附带 `no-resolve` 防止提前解析 DNS。
+ */
+const TELEGRAM_DC_RULES: readonly string[] = [
+    // IPv4 CIDR（DC1/DC3 美、DC2/DC4 欧、DC5 新）
+    `IP-CIDR,91.108.4.0/22,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,91.108.8.0/22,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,91.108.12.0/22,${PROXY_GROUPS.TELEGRAM_US},no-resolve`,
+    `IP-CIDR,91.108.16.0/21,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,
+    `IP-CIDR,91.108.56.0/23,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,
+    `IP-CIDR,91.108.58.0/23,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,95.161.64.0/20,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,91.105.192.0/23,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,149.154.160.0/21,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,149.154.168.0/22,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,
+    `IP-CIDR,149.154.172.0/22,${PROXY_GROUPS.TELEGRAM_US},no-resolve`,
+    `IP-CIDR,185.76.151.0/24,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    // IPv6 CIDR
+    `IP-CIDR6,2001:b28:f23d::/48,${PROXY_GROUPS.TELEGRAM_US},no-resolve`,
+    `IP-CIDR6,2001:b28:f23f::/48,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,
+    `IP-CIDR6,2001:67c:4e8::/48,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR6,2001:b28:f23c::/48,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR6,2a0a:f280:203::/48,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    // ASN
+    `IP-ASN,62041,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-ASN,62014,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,
+    `IP-ASN,59930,${PROXY_GROUPS.TELEGRAM_US},no-resolve`,
+    `IP-ASN,44907,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,
+    `IP-ASN,211157,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+];
+
 export function buildRules({
     quicEnabled: _quicEnabled,
     hasTailscale,
@@ -61,6 +93,7 @@ export function buildRules({
         aiServicesEnabled ? ruleSet("AIServices", PROXY_GROUPS.AI_SERVICE, true) : null,
         `GEOSITE,youtube,${PROXY_GROUPS.YOUTUBE}`,
         `GEOSITE,telegram,${PROXY_GROUPS.TELEGRAM}`,
+        ...TELEGRAM_DC_RULES,
         `GEOIP,telegram,${PROXY_GROUPS.TELEGRAM},no-resolve`,
         `GEOSITE,xbox,${PROXY_GROUPS.XBOX}`,
         `GEOSITE,github,${PROXY_GROUPS.GITHUB}`,

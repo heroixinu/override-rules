@@ -40,6 +40,17 @@ describe("Fork 定制回归", () => {
         assert.equal(china + 1, google);
     });
 
+    it("Telegram DC 子组紧跟在 Telegram 之后", () => {
+        const names = serviceGroups.map((group) => group.name);
+        const telegramIdx = names.indexOf(PROXY_GROUPS.TELEGRAM);
+        assert.ok(telegramIdx >= 0);
+        assert.deepEqual(names.slice(telegramIdx + 1, telegramIdx + 4), [
+            PROXY_GROUPS.TELEGRAM_US,
+            PROXY_GROUPS.TELEGRAM_EU,
+            PROXY_GROUPS.TELEGRAM_SG,
+        ]);
+    });
+
     it("OpenCode 规则在开发者及 AI 总规则前", () => {
         const rules = buildRules({
             quicEnabled: false,

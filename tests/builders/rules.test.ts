@@ -185,6 +185,51 @@ describe("buildRules", () => {
         assert.equal(rules.filter((rule) => rule.endsWith(",迅雷")).length, 1);
     });
 
+    it("Telegram DC 规则位于 GEOSITE 与 GEOIP 之间，且保持 CIDR → CIDR6 → ASN 顺序", () => {
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
+        const geoSiteIdx = rules.indexOf("GEOSITE,telegram,Telegram");
+        const geoIpIdx = rules.indexOf("GEOIP,telegram,Telegram,no-resolve");
+        assert.ok(geoSiteIdx >= 0);
+        assert.equal(geoIpIdx - geoSiteIdx, 23);
+
+        const dcRules = rules.slice(geoSiteIdx + 1, geoIpIdx);
+        assert.equal(dcRules.length, 22);
+        const dcTargets = new Set(["Telegram-美", "Telegram-欧", "Telegram-新"]);
+        for (const rule of dcRules) {
+            const parts = rule.split(",");
+            assert.ok(dcTargets.has(parts[2] ?? ""), rule);
+            assert.equal(parts[3], "no-resolve", rule);
+        }
+
+        const prefixes = dcRules.map((rule) => rule.split(",")[0]);
+        assert.deepEqual(prefixes.slice(0, 12), Array(12).fill("IP-CIDR"));
+        assert.deepEqual(prefixes.slice(12, 17), Array(5).fill("IP-CIDR6"));
+        assert.deepEqual(prefixes.slice(17), Array(5).fill("IP-ASN"));
+
+        assert.ok(dcRules.includes("IP-CIDR,91.108.12.0/22,Telegram-美,no-resolve"));
+        assert.ok(dcRules.includes("IP-CIDR,91.108.4.0/22,Telegram-欧,no-resolve"));
+        assert.ok(dcRules.includes("IP-CIDR,91.108.16.0/21,Telegram-新,no-resolve"));
+        assert.ok(dcRules.includes("IP-CIDR6,2001:b28:f23d::/48,Telegram-美,no-resolve"));
+        assert.ok(dcRules.includes("IP-ASN,62041,Telegram-欧,no-resolve"));
+        assert.ok(dcRules.includes("IP-ASN,62014,Telegram-新,no-resolve"));
+        assert.ok(dcRules.includes("IP-ASN,59930,Telegram-美,no-resolve"));
+
+        assert.ok(!rules.some((rule) => rule.startsWith("PROCESS-NAME,Telegram")));
+        for (const unstableIp of [
+            "5.28.195.1/32",
+            "5.28.195.2/32",
+            "196.55.216.167/32",
+            "139.59.210.98/32",
+        ]) {
+            assert.ok(!rules.some((rule) => rule.includes(unstableIp)), unstableIp);
+        }
+    });
+
     it("以 MATCH 收尾", () => {
         const rules = buildRules({
             quicEnabled: true,

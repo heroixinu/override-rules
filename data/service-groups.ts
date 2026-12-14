@@ -37,6 +37,13 @@ function prioritizeLowCost(ctx: GroupBuildContext): ProxyGroupCandidate[] {
     ];
 }
 
+/**
+ * 将主「Telegram」组置于候选首位（默认跟随主组），其余保留 `defaultProxies` 供按 DC 手动覆盖。
+ */
+function telegramDcProxies(ctx: GroupBuildContext): ProxyGroupCandidate[] {
+    return [PROXY_GROUPS.TELEGRAM, ...ctx.lists.defaultProxies];
+}
+
 /** 服务代理组，按输出顺序排列。 */
 export const serviceGroups: ServiceGroupDef[] = [
     {
@@ -193,6 +200,21 @@ export const serviceGroups: ServiceGroupDef[] = [
         name: PROXY_GROUPS.TELEGRAM,
         icon: ICONS.telegram,
         proxies: (ctx) => ctx.lists.defaultProxies,
+    },
+    {
+        name: PROXY_GROUPS.TELEGRAM_US,
+        icon: ICONS.telegram,
+        proxies: telegramDcProxies,
+    },
+    {
+        name: PROXY_GROUPS.TELEGRAM_EU,
+        icon: ICONS.telegram,
+        proxies: telegramDcProxies,
+    },
+    {
+        name: PROXY_GROUPS.TELEGRAM_SG,
+        icon: ICONS.telegram,
+        proxies: telegramDcProxies,
     },
     {
         name: PROXY_GROUPS.TWITTER,
