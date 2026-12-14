@@ -20,6 +20,9 @@ export interface BuildRulesInput {
  */
 const TELEGRAM_DC_RULES: readonly string[] = [
     // IPv4 CIDR（DC1/DC3 美、DC2/DC4 欧、DC5 新）
+    `IP-CIDR,5.28.192.0/21,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,196.55.216.167/32,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR,139.59.210.98/32,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
     `IP-CIDR,91.108.4.0/22,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
     `IP-CIDR,91.108.8.0/22,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
     `IP-CIDR,91.108.12.0/22,${PROXY_GROUPS.TELEGRAM_US},no-resolve`,
@@ -37,7 +40,7 @@ const TELEGRAM_DC_RULES: readonly string[] = [
     `IP-CIDR6,2001:b28:f23f::/48,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,
     `IP-CIDR6,2001:67c:4e8::/48,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
     `IP-CIDR6,2001:b28:f23c::/48,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
-    `IP-CIDR6,2a0a:f280:203::/48,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
+    `IP-CIDR6,2a0a:f280::/32,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
     // ASN
     `IP-ASN,62041,${PROXY_GROUPS.TELEGRAM_EU},no-resolve`,
     `IP-ASN,62014,${PROXY_GROUPS.TELEGRAM_SG},no-resolve`,

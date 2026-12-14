@@ -195,10 +195,10 @@ describe("buildRules", () => {
         const geoSiteIdx = rules.indexOf("GEOSITE,telegram,Telegram");
         const geoIpIdx = rules.indexOf("GEOIP,telegram,Telegram,no-resolve");
         assert.ok(geoSiteIdx >= 0);
-        assert.equal(geoIpIdx - geoSiteIdx, 23);
+        assert.equal(geoIpIdx - geoSiteIdx, 26);
 
         const dcRules = rules.slice(geoSiteIdx + 1, geoIpIdx);
-        assert.equal(dcRules.length, 22);
+        assert.equal(dcRules.length, 25);
         const dcTargets = new Set(["Telegram-美", "Telegram-欧", "Telegram-新"]);
         for (const rule of dcRules) {
             const parts = rule.split(",");
@@ -207,27 +207,24 @@ describe("buildRules", () => {
         }
 
         const prefixes = dcRules.map((rule) => rule.split(",")[0]);
-        assert.deepEqual(prefixes.slice(0, 12), Array(12).fill("IP-CIDR"));
-        assert.deepEqual(prefixes.slice(12, 17), Array(5).fill("IP-CIDR6"));
-        assert.deepEqual(prefixes.slice(17), Array(5).fill("IP-ASN"));
+        assert.deepEqual(prefixes.slice(0, 15), Array(15).fill("IP-CIDR"));
+        assert.deepEqual(prefixes.slice(15, 20), Array(5).fill("IP-CIDR6"));
+        assert.deepEqual(prefixes.slice(20), Array(5).fill("IP-ASN"));
 
+        assert.ok(dcRules.includes("IP-CIDR,5.28.192.0/21,Telegram-欧,no-resolve"));
+        assert.ok(dcRules.includes("IP-CIDR,196.55.216.167/32,Telegram-欧,no-resolve"));
+        assert.ok(dcRules.includes("IP-CIDR,139.59.210.98/32,Telegram-欧,no-resolve"));
         assert.ok(dcRules.includes("IP-CIDR,91.108.12.0/22,Telegram-美,no-resolve"));
         assert.ok(dcRules.includes("IP-CIDR,91.108.4.0/22,Telegram-欧,no-resolve"));
         assert.ok(dcRules.includes("IP-CIDR,91.108.16.0/21,Telegram-新,no-resolve"));
         assert.ok(dcRules.includes("IP-CIDR6,2001:b28:f23d::/48,Telegram-美,no-resolve"));
+        assert.ok(dcRules.includes("IP-CIDR6,2a0a:f280::/32,Telegram-欧,no-resolve"));
         assert.ok(dcRules.includes("IP-ASN,62041,Telegram-欧,no-resolve"));
         assert.ok(dcRules.includes("IP-ASN,62014,Telegram-新,no-resolve"));
         assert.ok(dcRules.includes("IP-ASN,59930,Telegram-美,no-resolve"));
 
         assert.ok(!rules.some((rule) => rule.startsWith("PROCESS-NAME,Telegram")));
-        for (const unstableIp of [
-            "5.28.195.1/32",
-            "5.28.195.2/32",
-            "196.55.216.167/32",
-            "139.59.210.98/32",
-        ]) {
-            assert.ok(!rules.some((rule) => rule.includes(unstableIp)), unstableIp);
-        }
+        assert.ok(!rules.some((rule) => rule.includes("2a0a:f280:203::/48")));
     });
 
     it("以 MATCH 收尾", () => {
