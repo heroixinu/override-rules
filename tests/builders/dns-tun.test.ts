@@ -137,6 +137,9 @@ describe("buildDns", () => {
         assert.deepEqual(dns.nameserver, DEFAULT_NAMESERVERS);
         assert.deepEqual(dns["proxy-server-nameserver"], DEFAULT_NAMESERVERS);
         assert.deepEqual(dns["direct-nameserver"], DEFAULT_NAMESERVERS);
+        for (const server of [...dns.nameserver, ...(dns["proxy-server-nameserver"] ?? [])]) {
+            assert.ok(!server.includes("#"), server);
+        }
         assert.equal(dns["direct-nameserver-follow-policy"], false);
         assert.deepEqual(dns.fallback, [
             "https://1.1.1.1/dns-query#故障转移",

@@ -102,10 +102,10 @@ export const DEFAULT_BOOTSTRAP_DNS: readonly string[] = [
     "180.184.1.1",
 ];
 
-/** 默认直连 DNS 服务器（纯 IP 国内加密 DoH，防 UDP 53 劫持且零 bootstrap 依赖）。 */
+/** 默认直连 DNS 服务器（纯 IP 国内加密 DoH，不附加 `#DIRECT` 避免触发 OpenClash 防回环正则误判）。 */
 export const DEFAULT_NAMESERVERS: readonly string[] = [
-    "https://223.5.5.5/dns-query#DIRECT",
-    "https://120.53.53.53/dns-query#DIRECT",
+    "https://223.5.5.5/dns-query",
+    "https://120.53.53.53/dns-query",
 ];
 
 /** 默认回退 DNS 服务器（显式经由「故障转移」组出口，纯 IP 加密上游避免 bootstrap 依赖）。 */
