@@ -81,10 +81,13 @@ export function assembleConfig(
         dns: buildDns({
             fakeIPEnabled: flags.fakeIPEnabled,
             dnsIpv6Enabled: flags.dnsIpv6Enabled,
+            hasTailscale: nodes.hasTailscale,
             upstreamDns: config.dns,
         }),
         tun: buildTunConfig(flags.tunEnabled, nodes.hasTailscale),
         "geodata-mode": true,
+        "geo-auto-update": true,
+        "geo-update-interval": 168,
         "geox-url": geoxUrl,
     };
 }

@@ -426,8 +426,24 @@ describe("assembleConfig", () => {
         const result = run({ adblock: "2", aiservices: "true" }, CONFIG);
         assert.deepEqual(result["rule-providers"], ruleSets);
         assert.equal(result["geodata-mode"], true);
+        assert.equal(result["geo-auto-update"], true);
+        assert.equal(result["geo-update-interval"], 168);
         assert.ok(result["geox-url"]?.geoip);
         assert.ok(!("EHentai" in (result["rule-providers"] ?? {})));
+    });
+
+    it("存在 Tailscale 节点时自动注入 ts.net MagicDNS 策略", () => {
+        const withTs = run(
+            {},
+            {
+                proxies: [{ name: "香港01" }, { name: "Tailscale出口", type: "tailscale" }],
+            }
+        );
+        const withoutTs = run({}, { proxies: [{ name: "香港01" }] });
+        assert.deepEqual(withTs.dns?.["nameserver-policy"]?.["+.ts.net"], [
+            "100.100.100.100#DIRECT",
+        ]);
+        assert.equal(withoutTs.dns?.["nameserver-policy"]?.["+.ts.net"], undefined);
     });
 
     it("广告拦截与 HTTPDNS 组包含 PASS 选项", () => {

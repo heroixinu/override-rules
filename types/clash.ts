@@ -5,7 +5,7 @@
 import type { ProxyGroup, ProxyNode } from "./proxy";
 
 interface SnifferProtocolConfig {
-    ports: number[];
+    ports: Array<number | string>;
 }
 
 export interface SnifferConfig {
@@ -17,6 +17,7 @@ export interface SnifferConfig {
     "override-destination": boolean;
     enable: boolean;
     "force-dns-mapping": boolean;
+    "parse-pure-ip": boolean;
     "skip-domain": string[];
 }
 
@@ -26,7 +27,16 @@ export interface TunConfig {
     device: string;
     "route-exclude-address": string[];
     "dns-hijack": string[];
+    "endpoint-independent-nat": boolean;
     mtu: number;
+}
+
+export interface DnsFallbackFilter {
+    geoip?: boolean;
+    "geoip-code"?: string;
+    geosite?: string[];
+    ipcidr?: string[];
+    domain?: string[];
 }
 
 export interface DnsConfig {
@@ -50,7 +60,7 @@ export interface DnsConfig {
     "nameserver-policy"?: Record<string, DnsPolicyValue>;
     "proxy-server-nameserver-policy"?: Record<string, DnsPolicyValue>;
     "direct-nameserver-follow-policy"?: boolean;
-    "fallback-filter"?: Record<string, unknown>;
+    "fallback-filter"?: DnsFallbackFilter;
     "fake-ip-filter"?: string[];
 }
 
@@ -93,6 +103,8 @@ export interface ClashConfig {
     sniffer?: SnifferConfig;
     tun?: TunConfig;
     "geodata-mode"?: boolean;
+    "geo-auto-update"?: boolean;
+    "geo-update-interval"?: number;
     "geox-url"?: GeoxUrl;
     "mixed-port"?: number;
     "redir-port"?: number;

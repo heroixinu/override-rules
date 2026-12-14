@@ -33,6 +33,8 @@ describe("buildRules", () => {
             aiServicesEnabled: false,
         });
         assert.ok(rules.includes("IP-CIDR,100.64.0.0/10,Tailscale,no-resolve"));
+        assert.ok(rules.includes("IP-CIDR6,fd7a:115c:a1e0::/48,Tailscale,no-resolve"));
+        assert.ok(!rules.includes("IP-CIDR,fd7a:115c:a1e0::/48,Tailscale,no-resolve"));
         assert.ok(rules.includes("DOMAIN-SUFFIX,ts.net,Tailscale"));
     });
 

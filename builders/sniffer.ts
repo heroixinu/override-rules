@@ -10,7 +10,7 @@ export const snifferConfig: SnifferConfig = {
             ports: [443, 8443],
         },
         HTTP: {
-            ports: [80, 8080, 8880],
+            ports: [80, "8080-8880"],
         },
         QUIC: {
             ports: [443, 8443],
@@ -18,7 +18,8 @@ export const snifferConfig: SnifferConfig = {
     },
     "override-destination": true,
     enable: true,
-    "force-dns-mapping": false,
+    "force-dns-mapping": true,
+    "parse-pure-ip": true,
     "skip-domain": [
         "Mijia Cloud",
         "dlg.io.mi.com",

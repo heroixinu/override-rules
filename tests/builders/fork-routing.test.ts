@@ -111,14 +111,20 @@ describe("Fork 定制回归", () => {
         }
     });
 
-    it("保留 DNS 禁用 H3、Redir-host 默认值和 mips TUN 栈，开启 sniffer override-destination", () => {
+    it("保留 DNS 禁用 H3、Redir-host 默认值和 mips TUN 栈，开启完整 sniffer 闭环", () => {
         const dns = buildDns({ fakeIPEnabled: false, dnsIpv6Enabled: false });
         assert.equal(dns["prefer-h3"], false);
         assert.equal(dns["enhanced-mode"], "redir-host");
         assert.equal(dns.ipv6, false);
-        assert.equal(buildTunConfig(true, false).stack, "mips");
-        assert.equal(buildTunConfig(true, false).mtu, 9000);
+        const tun = buildTunConfig(true, false);
+        assert.equal(tun.stack, "mips");
+        assert.equal(tun.mtu, 9000);
+        assert.equal(tun["endpoint-independent-nat"], true);
+        assert.ok(tun["dns-hijack"].includes("tcp://any:53"));
         assert.equal(snifferConfig["override-destination"], true);
+        assert.equal(snifferConfig["force-dns-mapping"], true);
+        assert.equal(snifferConfig["parse-pure-ip"], true);
+        assert.deepEqual(snifferConfig.sniff.HTTP?.ports, [80, "8080-8880"]);
         assert.ok(snifferConfig["skip-domain"].includes("+.oray.com"));
         assert.ok(snifferConfig["skip-domain"].includes("+.sunlogin.net"));
         for (const iconUrl of Object.values(ICONS)) {

@@ -2,8 +2,16 @@
  * DNS 配置构建：生成脚本控制的核心设置，并按字段规则继承上游配置。
  */
 
-import { DEFAULT_FALLBACK_DNS, DEFAULT_NAMESERVERS, FAKE_IP_FILTER } from "../data/dns";
-import type { DnsConfig, DnsPolicyValue } from "../types/clash";
+import {
+    DEFAULT_BOOTSTRAP_DNS,
+    DEFAULT_FALLBACK_DNS,
+    DEFAULT_FALLBACK_FILTER,
+    DEFAULT_NAMESERVER_POLICY,
+    DEFAULT_NAMESERVERS,
+    FAKE_IP_FILTER,
+    TAILSCALE_MAGIC_DNS,
+} from "../data/dns";
+import type { DnsConfig, DnsFallbackFilter, DnsPolicyValue } from "../types/clash";
 
 /** 可继承的上游 DNS Policy 字段。 */
 const POLICY_FIELDS = ["nameserver-policy", "proxy-server-nameserver-policy"] as const;
@@ -122,16 +130,52 @@ function inheritDnsFields(generated: DnsConfig, upstream?: Partial<DnsConfig>): 
     };
 }
 
+function buildDefaultNameserverPolicy(hasTailscale: boolean): Record<string, DnsPolicyValue> {
+    const policy: Record<string, DnsPolicyValue> = Object.fromEntries(
+        Object.entries(DEFAULT_NAMESERVER_POLICY).map(([pattern, servers]) => [
+            pattern,
+            [...servers],
+        ])
+    );
+
+    if (hasTailscale) {
+        policy["+.ts.net"] = [TAILSCALE_MAGIC_DNS];
+    }
+
+    return policy;
+}
+
+function cloneDefaultFallbackFilter(): DnsFallbackFilter {
+    return {
+        geoip: DEFAULT_FALLBACK_FILTER.geoip,
+        "geoip-code": DEFAULT_FALLBACK_FILTER["geoip-code"],
+        geosite: [...DEFAULT_FALLBACK_FILTER.geosite],
+        ipcidr: [...DEFAULT_FALLBACK_FILTER.ipcidr],
+        domain: [...DEFAULT_FALLBACK_FILTER.domain],
+    };
+}
+
 /** 生成脚本控制的核心 DNS 设置。 */
-function createBaseDnsConfig(mode: DnsConfig["enhanced-mode"], dnsIpv6Enabled: boolean): DnsConfig {
+function createBaseDnsConfig(
+    mode: DnsConfig["enhanced-mode"],
+    dnsIpv6Enabled: boolean,
+    hasTailscale: boolean
+): DnsConfig {
     return {
         enable: true,
         ipv6: dnsIpv6Enabled,
         "prefer-h3": false,
         "enhanced-mode": mode,
+        "use-hosts": true,
         "cache-algorithm": "arc",
+        "default-nameserver": [...DEFAULT_BOOTSTRAP_DNS],
         nameserver: [...DEFAULT_NAMESERVERS],
         fallback: [...DEFAULT_FALLBACK_DNS],
+        "proxy-server-nameserver": [...DEFAULT_NAMESERVERS],
+        "direct-nameserver": [...DEFAULT_NAMESERVERS],
+        "direct-nameserver-follow-policy": false,
+        "nameserver-policy": buildDefaultNameserverPolicy(hasTailscale),
+        "fallback-filter": cloneDefaultFallbackFilter(),
         ...(mode === "fake-ip" && { "fake-ip-filter": [...FAKE_IP_FILTER] }),
     };
 }
@@ -140,6 +184,8 @@ function createBaseDnsConfig(mode: DnsConfig["enhanced-mode"], dnsIpv6Enabled: b
 export interface BuildDnsInput {
     fakeIPEnabled: boolean;
     dnsIpv6Enabled: boolean;
+    /** 是否存在 Tailscale 节点，存在时追加 `+.ts.net` MagicDNS 策略。 */
+    hasTailscale?: boolean;
     /** 上游订阅提供的 DNS 配置，将按字段规则继承或融合。 */
     upstreamDns?: Partial<DnsConfig>;
 }
@@ -148,8 +194,17 @@ export interface BuildDnsInput {
  * 根据 fakeIP 与独立的 DNS IPv6 开关生成最终 DNS 配置，并合并上游允许继承的字段。
  * @param input - 详见 `BuildDnsInput`
  */
-export function buildDns({ fakeIPEnabled, dnsIpv6Enabled, upstreamDns }: BuildDnsInput): DnsConfig {
-    const generated = createBaseDnsConfig(fakeIPEnabled ? "fake-ip" : "redir-host", dnsIpv6Enabled);
+export function buildDns({
+    fakeIPEnabled,
+    dnsIpv6Enabled,
+    hasTailscale = false,
+    upstreamDns,
+}: BuildDnsInput): DnsConfig {
+    const generated = createBaseDnsConfig(
+        fakeIPEnabled ? "fake-ip" : "redir-host",
+        dnsIpv6Enabled,
+        hasTailscale
+    );
 
     return inheritDnsFields(generated, upstreamDns);
 }

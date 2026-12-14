@@ -3,7 +3,13 @@ import { describe, it } from "node:test";
 
 import { buildDns } from "../../builders/dns";
 import { buildTunConfig } from "../../builders/tun";
-import { FAKE_IP_FILTER } from "../../data/dns";
+import {
+    DEFAULT_BOOTSTRAP_DNS,
+    DEFAULT_FALLBACK_DNS,
+    DEFAULT_NAMESERVERS,
+    FAKE_IP_FILTER,
+    TAILSCALE_MAGIC_DNS,
+} from "../../data/dns";
 
 describe("buildDns", () => {
     it("fake-ip 模式包含 fake-ip-filter", () => {
@@ -30,11 +36,15 @@ describe("buildDns", () => {
                 "enhanced-mode": "fake-ip",
                 nameserver: [],
                 fallback: [],
-                "nameserver-policy": { "geosite:cn": ["223.5.5.5"] },
+                "nameserver-policy": { "+.example.org": ["223.5.5.5"] },
                 "fake-ip-filter": ["+.example.org"],
             },
         });
-        assert.deepEqual(dns["nameserver-policy"], { "geosite:cn": ["223.5.5.5"] });
+        assert.deepEqual(dns["nameserver-policy"]?.["+.example.org"], ["223.5.5.5"]);
+        assert.deepEqual(
+            dns["nameserver-policy"]?.["geosite:geolocation-!cn,gfw"],
+            DEFAULT_FALLBACK_DNS
+        );
         assert.ok(dns["fake-ip-filter"]?.includes("+.example.org"));
     });
 
@@ -50,6 +60,7 @@ describe("buildDns", () => {
                 nameserver: [],
                 fallback: [],
                 "proxy-server-nameserver": [
+                    ...DEFAULT_NAMESERVERS,
                     "223.5.5.5",
                     "223.5.5.5",
                     "https://dns.example/dns-query",
@@ -58,6 +69,7 @@ describe("buildDns", () => {
         });
 
         assert.deepEqual(dns["proxy-server-nameserver"], [
+            ...DEFAULT_NAMESERVERS,
             "223.5.5.5",
             "https://dns.example/dns-query",
         ]);
@@ -117,13 +129,44 @@ describe("buildDns", () => {
         assert.equal(dns.ipv6, true);
     });
 
-    it("默认 DNS 启用 arc 缓存且使用国内公共 DNS 与走故障转移的 DoH/DoT 回退", () => {
+    it("默认 DNS 启用 arc、纯 IP DoH、分流策略、fallback-filter 及 Tailscale MagicDNS", () => {
         const dns = buildDns({ fakeIPEnabled: false, dnsIpv6Enabled: false });
         assert.equal(dns["cache-algorithm"], "arc");
-        assert.ok(!dns.nameserver.includes("system"));
-        assert.ok(dns.fallback.includes("https://1.1.1.1/dns-query#故障转移"));
-        assert.ok(dns.fallback.includes("tls://8.8.8.8:853#故障转移"));
-        assert.ok(dns.fallback.includes("https://8.8.8.8/dns-query#故障转移"));
+        assert.equal(dns["use-hosts"], true);
+        assert.deepEqual(dns["default-nameserver"], DEFAULT_BOOTSTRAP_DNS);
+        assert.deepEqual(dns.nameserver, DEFAULT_NAMESERVERS);
+        assert.deepEqual(dns["proxy-server-nameserver"], DEFAULT_NAMESERVERS);
+        assert.deepEqual(dns["direct-nameserver"], DEFAULT_NAMESERVERS);
+        assert.equal(dns["direct-nameserver-follow-policy"], false);
+        assert.deepEqual(dns.fallback, [
+            "https://1.1.1.1/dns-query#故障转移",
+            "tls://8.8.8.8:853#故障转移",
+        ]);
+        assert.deepEqual(dns["nameserver-policy"]?.["dl.google.com"], DEFAULT_FALLBACK_DNS);
+        assert.deepEqual(
+            dns["nameserver-policy"]?.["geosite:google-cn,google@cn"],
+            DEFAULT_FALLBACK_DNS
+        );
+        assert.deepEqual(
+            dns["nameserver-policy"]?.["geosite:private,cn,apple@cn,microsoft@cn,steam@cn"],
+            DEFAULT_NAMESERVERS
+        );
+        assert.deepEqual(
+            dns["nameserver-policy"]?.["geosite:geolocation-!cn,gfw"],
+            DEFAULT_FALLBACK_DNS
+        );
+        assert.equal(dns["nameserver-policy"]?.["+.ts.net"], undefined);
+        assert.equal(dns["fallback-filter"]?.geoip, true);
+        assert.equal(dns["fallback-filter"]?.["geoip-code"], "CN");
+        assert.deepEqual(dns["fallback-filter"]?.geosite, ["gfw"]);
+        assert.ok(dns["fallback-filter"]?.ipcidr?.includes("240.0.0.0/4"));
+
+        const tailscaleDns = buildDns({
+            fakeIPEnabled: false,
+            dnsIpv6Enabled: false,
+            hasTailscale: true,
+        });
+        assert.deepEqual(tailscaleDns["nameserver-policy"]?.["+.ts.net"], [TAILSCALE_MAGIC_DNS]);
     });
 
     it("FAKE_IP_FILTER 拼写正确且无重复或已失效域名", () => {
@@ -135,18 +178,28 @@ describe("buildDns", () => {
 });
 
 describe("buildTunConfig", () => {
-    it("无 Tailscale 时排除 Tailscale 地址段", () => {
+    it("无 Tailscale 时排除 Tailscale 地址段与完整私网段", () => {
         const tun = buildTunConfig(true, false);
         assert.deepEqual(tun["route-exclude-address"], [
             "100.64.0.0/10",
             "fd7a:115c:a1e0::/48",
+            "10.0.0.0/8",
+            "172.16.0.0/12",
             "192.168.0.0/16",
+            "fc00::/7",
         ]);
+        assert.deepEqual(tun["dns-hijack"], ["any:53", "tcp://any:53"]);
+        assert.equal(tun["endpoint-independent-nat"], true);
     });
 
-    it("有 Tailscale 时不排除 Tailscale 地址段", () => {
+    it("有 Tailscale 时不排除 Tailscale 地址段，保留完整私网排除段", () => {
         const tun = buildTunConfig(true, true);
-        assert.deepEqual(tun["route-exclude-address"], ["192.168.0.0/16"]);
+        assert.deepEqual(tun["route-exclude-address"], [
+            "10.0.0.0/8",
+            "172.16.0.0/12",
+            "192.168.0.0/16",
+            "fc00::/7",
+        ]);
     });
 
     it("保留设备名与 MTU", () => {

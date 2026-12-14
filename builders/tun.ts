@@ -22,9 +22,13 @@ export function buildTunConfig(tunEnabled: boolean, hasTailscale: boolean): TunC
         "route-exclude-address": [
             !hasTailscale ? "100.64.0.0/10" : null,
             !hasTailscale ? "fd7a:115c:a1e0::/48" : null,
+            "10.0.0.0/8",
+            "172.16.0.0/12",
             "192.168.0.0/16",
+            "fc00::/7",
         ].filter(isNotNull),
-        "dns-hijack": ["any:53"],
+        "dns-hijack": ["any:53", "tcp://any:53"],
+        "endpoint-independent-nat": true,
         mtu: 9000,
     };
 }

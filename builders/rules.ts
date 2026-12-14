@@ -57,7 +57,7 @@ export function buildRules({
 }: BuildRulesInput): string[] {
     return [
         hasTailscale ? `IP-CIDR,100.64.0.0/10,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
-        hasTailscale ? `IP-CIDR,fd7a:115c:a1e0::/48,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
+        hasTailscale ? `IP-CIDR6,fd7a:115c:a1e0::/48,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
         hasTailscale ? `DOMAIN-SUFFIX,ts.net,${PROXY_GROUPS.TAILSCALE}` : null,
         `GEOSITE,private,DIRECT`,
         `GEOIP,private,DIRECT,no-resolve`,
