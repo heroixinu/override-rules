@@ -208,12 +208,12 @@ proxies:
 
 ### 嗅探、拦截组与测速参数
 
-- `sniffer` 开启 `override-destination: true`、`force-dns-mapping: true` 与 `parse-pure-ip: true`（HTTP 端口覆盖 `80` 与 `8080-8880`，同时在 `skip-domain` 中排除小米云、Apple Push、向日葵与贝锐花生壳域名），形成 `redir-host` 下的共享 IP 防碰撞与纯 IP 嗅探闭环。
+- `sniffer` 开启 `override-destination: true`、`force-dns-mapping: true` 与 `parse-pure-ip: true`（HTTP 端口覆盖 `80` 与 `8080-8880`，同时在 `skip-domain` 中排除小米云、Apple Push、向日葵与贝锐花生壳域名，并在 `skip-dst-address` 中跳过私网段与 Telegram 核心网段，减少内网服务与 MTProto 的无效嗅探），形成 `redir-host` 下的共享 IP 防碰撞与纯 IP 嗅探闭环。
 - 「广告拦截」与「HTTPDNS」策略组均提供 `PASS` 选项：若希望绕过拦截并继续匹配后续规则，请在面板中选择 `PASS`（而非 `DIRECT`）。
 - 测速组与故障转移组统一使用 `https://cp.cloudflare.com/generate_204` 并设置 `expected-status: 204`；自动测速组默认采用 `interval: 300`、`tolerance: 50`、`lazy: true`，负载均衡与故障转移组采用 `interval: 300`、`lazy: true`（不设置冗余的 `tolerance`），降低无效测速、状态码误判与频繁切换。
-- 默认 DNS 采用纯 IP 国内 DoH（`223.5.5.5`、`120.53.53.53`）搭配 `default-nameserver`、`proxy-server-nameserver`、`direct-nameserver`（`direct-nameserver-follow-policy: false`）、内置 `nameserver-policy`（谷歌中国与海外域走 `#故障转移` 加密 DoH/DoT，国内与私有域走国内 DoH；检测到 Tailscale 节点时自动追加 `+.ts.net -> 100.100.100.100#DIRECT`）及完整 Bogon/CN `fallback-filter`，兼顾防泄漏与直连精度。
-- TUN 模式默认配置 `stack: mips`、`mtu: 9000`、`endpoint-independent-nat: true`、`dns-hijack: [any:53, tcp://any:53]`，并排除完整私网段（`10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`、`fc00::/7`）；同时开启 `geo-auto-update: true`（间隔 `168` 小时热更新）。
-- `BlockHttpDNS`、`VoWiFi` 与 `AIServices` 规则均附带 `no-resolve` 避免提前触发 DNS 解析，`GEOSITE,private,DIRECT` 置于 `GEOIP,private,DIRECT,no-resolve` 之前，且 `Bilibili` / `Weibo` 规则优先于 `GEOSITE,cn,DIRECT`。
+- 默认 DNS 采用纯 IP 国内 DoH（`223.5.5.5`、`120.53.53.53`）搭配 `default-nameserver`、`proxy-server-nameserver`、`direct-nameserver`（`direct-nameserver-follow-policy: false`）、内置 `nameserver-policy`（谷歌中国与海外域走 `#故障转移` 纯 IP DoH：`1.1.1.1` / `8.8.8.8`，国内与私有域走国内 DoH；检测到 Tailscale 节点时自动追加 `+.ts.net -> 100.100.100.100#DIRECT`）及完整 Bogon/CN `fallback-filter`，兼顾防泄漏、HTTP/2 长连接复用与直连精度。
+- TUN 模式默认配置 `stack: mips`、`mtu: 9000`、`endpoint-independent-nat: true`、`dns-hijack: [any:53, tcp://any:53]`，并排除完整私网段（`10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`、`fc00::/7`）；同时开启 `geo-auto-update: true`（间隔 `168` 小时热更新）与 `etag-support: true`。
+- `BlockHttpDNS`、`VoWiFi` 与 `AIServices` 规则均附带 `no-resolve` 避免提前触发 DNS 解析，`GEOSITE,private,DIRECT` 置于 `GEOIP,private,DIRECT,no-resolve` 之前，其后紧跟 `AND,((NETWORK,udp),(DST-PORT,123)),DIRECT`（保证 NTP 校时直连不经代理抖动），且 `Bilibili` / `Weibo` 规则优先于 `GEOSITE,cn,DIRECT`。
 - 原外部 YAML 规则集（`RegionDetection`、`Speedtest`、`Developer`、`Game`、`PayPal`、`Amazon`、`eBay`、`Shopify`、`OneDrive`、`Bing`、`GFWList`）已迁移为内置 `GEOSITE` 规则，原 `VoWiFiCarriers` 非通用条目已合并至 `ruleset/VoWiFi.list`，并移除未使用的 `EHentai` Rule Provider。
 
 使用 OpenClash 大陆 IP 绕过时，防火墙层可能先放行目标 IP；此时即使有显式规则，连接也未必进入 Mihomo。若需要手动切换出口，应检查绕过例外列表及实际连接日志。
