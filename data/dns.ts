@@ -136,13 +136,11 @@ export const DEFAULT_NAMESERVER_POLICY: Readonly<Record<string, readonly string[
 export const DEFAULT_FALLBACK_FILTER: Readonly<{
     geoip: boolean;
     "geoip-code": string;
-    geosite: readonly string[];
     ipcidr: readonly string[];
     domain: readonly string[];
 }> = {
     geoip: true,
     "geoip-code": "CN",
-    geosite: ["gfw"],
     ipcidr: [
         "::/128",
         "::1/128",

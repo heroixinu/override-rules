@@ -80,6 +80,8 @@ export function buildRules({
         `GEOSITE,category-pt,${PROXY_GROUPS.PT_BT_TRACKER}`,
         `GEOSITE,category-public-tracker,${PROXY_GROUPS.PT_BT_TRACKER}`,
         ruleSet("VoWiFi", PROXY_GROUPS.VOWIFI, true),
+        `AND,((NETWORK,udp),(DST-PORT,500)),${PROXY_GROUPS.VOWIFI}`,
+        `AND,((NETWORK,udp),(DST-PORT,4500)),${PROXY_GROUPS.VOWIFI}`,
         `GEOSITE,apple@cn,DIRECT`,
         `GEOSITE,microsoft@cn,DIRECT`,
         `DOMAIN,dl.google.com,${PROXY_GROUPS.GOOGLE_CN}`,

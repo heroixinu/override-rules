@@ -158,7 +158,7 @@ describe("buildDns", () => {
         assert.equal(dns["nameserver-policy"]?.["+.ts.net"], undefined);
         assert.equal(dns["fallback-filter"]?.geoip, true);
         assert.equal(dns["fallback-filter"]?.["geoip-code"], "CN");
-        assert.deepEqual(dns["fallback-filter"]?.geosite, ["gfw"]);
+        assert.equal(dns["fallback-filter"]?.geosite, undefined);
         assert.ok(dns["fallback-filter"]?.ipcidr?.includes("240.0.0.0/4"));
 
         const tailscaleDns = buildDns({

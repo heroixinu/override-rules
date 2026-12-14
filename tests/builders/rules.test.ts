@@ -12,7 +12,7 @@ describe("buildRules", () => {
             adblockSource: 2,
             aiServicesEnabled: false,
         });
-        assert.ok(!rules.some((rule) => rule.startsWith("AND,")));
+        assert.ok(!rules.some((rule) => rule.includes("DST-PORT,443")));
     });
 
     it("启用 quic 时不插入拦截规则", () => {
@@ -22,7 +22,7 @@ describe("buildRules", () => {
             adblockSource: 2,
             aiServicesEnabled: false,
         });
-        assert.ok(!rules.some((rule) => rule.startsWith("AND,")));
+        assert.ok(!rules.some((rule) => rule.includes("DST-PORT,443")));
     });
 
     it("Tailscale 存在时生成对应分流规则", () => {
@@ -227,6 +227,25 @@ describe("buildRules", () => {
 
         assert.ok(!rules.some((rule) => rule.startsWith("PROCESS-NAME,Telegram")));
         assert.ok(!rules.some((rule) => rule.includes("2a0a:f280:203::/48")));
+    });
+
+    it("VoWiFi 规则紧跟 UDP 500/4500 端口规则，位于 private 之后且优先于 cn 直连", () => {
+        const rules = buildRules({
+            quicEnabled: false,
+            hasTailscale: false,
+            adblockSource: 2,
+            aiServicesEnabled: false,
+        });
+        const geoIpPrivate = rules.indexOf("GEOIP,private,DIRECT,no-resolve");
+        const vowifiRuleSet = rules.indexOf("RULE-SET,VoWiFi,VoWiFi/WiFi Calling,no-resolve");
+        const udp500 = rules.indexOf("AND,((NETWORK,udp),(DST-PORT,500)),VoWiFi/WiFi Calling");
+        const udp4500 = rules.indexOf("AND,((NETWORK,udp),(DST-PORT,4500)),VoWiFi/WiFi Calling");
+        const cn = rules.indexOf("GEOSITE,cn,DIRECT");
+
+        assert.ok(vowifiRuleSet > geoIpPrivate);
+        assert.equal(vowifiRuleSet + 1, udp500);
+        assert.equal(udp500 + 1, udp4500);
+        assert.ok(udp4500 < cn);
     });
 
     it("以 MATCH 收尾", () => {

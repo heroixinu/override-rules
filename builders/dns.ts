@@ -149,7 +149,6 @@ function cloneDefaultFallbackFilter(): DnsFallbackFilter {
     return {
         geoip: DEFAULT_FALLBACK_FILTER.geoip,
         "geoip-code": DEFAULT_FALLBACK_FILTER["geoip-code"],
-        geosite: [...DEFAULT_FALLBACK_FILTER.geosite],
         ipcidr: [...DEFAULT_FALLBACK_FILTER.ipcidr],
         domain: [...DEFAULT_FALLBACK_FILTER.domain],
     };
