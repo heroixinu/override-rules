@@ -89,7 +89,7 @@ Final
 | **Steam下载代理** | `RULE-SET,SteamFix` + `GEOSITE,steam@cn` | 默认直连，可手动切换代理或地区节点。 |
 | **迅雷** | `GEOSITE,xunlei` | 默认 `DIRECT`，可切换为 `REJECT`，优先于 PT/BT 与国内直连规则。 |
 | **PT/BT/Tracker** | `GEOSITE,category-pt` + `GEOSITE,category-public-tracker` | 私有 PT 与公共 Tracker 统一进入该组，默认直连。 |
-| **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 匹配 ePDG / 3GPP 与主流运营商 VoWiFi 域名（含 `no-resolve`，已合并原 `VoWiFiCarriers` 补充条目），默认直连，可按运营商网络情况切换出口。 |
+| **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` + UDP `500` / `4500` | 匹配 ePDG / 3GPP 与主流运营商 VoWiFi 域名（含 `no-resolve`）以及 IPSec IKEv2 / NAT-T（UDP 500 / 4500）流量，默认直连，可按运营商网络情况切换出口。 |
 | **静态资源** | `RULE-SET,StaticResources` + `RULE-SET,CDNResources` + `RULE-SET,AdditionalCDNResources` | 置于海外专属服务组之后、`GEOSITE,gfw` 之前，避免抢先命中导致主站与静态资源出口地区分裂。 |
 | **开发者服务** | `GEOSITE,category-dev` | 置于 `GEOSITE,cn` 与 `GEOSITE,github` 之后，避免误拦国内及 Apple 推送域名。 |
 | **OneDrive** | `GEOSITE,onedrive` | 默认走代理（`选择代理`），保留 `DIRECT` 供手动切换。 |
@@ -145,7 +145,7 @@ GEOSITE,category-public-tracker → PT/BT/Tracker
 
 ### VoWiFi / WiFi Calling
 
-当前 `VoWiFi` Rule Provider 主要通过 ePDG 域名识别 Wi-Fi Calling 流量，并进入「VoWiFi/WiFi Calling」策略组。
+当前 `VoWiFi` 规则通过 ePDG 域名（`RULE-SET,VoWiFi`）以及 IPSec IKEv2 / NAT-T 端口（`UDP 500` / `UDP 4500`）识别 Wi-Fi Calling 流量，并进入「VoWiFi/WiFi Calling」策略组，防止纯 IP 的 IPSec NAT-T 包回落到 `MATCH,Final`。
 
 该组默认 `DIRECT`，如果某个运营商或当前网络环境需要代理，可以手动切换出口。
 
