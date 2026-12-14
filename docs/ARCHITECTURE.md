@@ -220,10 +220,18 @@ This fork preserves dedicated service groups for OpenCode, VoWiFi, region detect
 
 「迅雷」由 `data/service-groups.ts` 声明为固定候选 `["DIRECT", "REJECT"]` 的选择组；`builders/rules.ts` 使用内置 `GEOSITE,xunlei`，位于前置广告过滤之后及 PT/BT、国内直连和静态资源规则之前。该规则不新增 Rule Provider，也不区分连接内的上传与下载方向。
 
+### Telegram 按 DC 分流
+
+`data/service-groups.ts` 在 `Telegram` 之后声明了 `Telegram-美`、`Telegram-欧`、`Telegram-新` 三个子策略组，候选列表为 `[PROXY_GROUPS.TELEGRAM, ...ctx.lists.defaultProxies]`，默认跟随主 `Telegram` 组并兼容分组、展平及 `regex` 模式。`builders/rules.ts` 将内联常量 `TELEGRAM_DC_RULES` 插入在 `GEOSITE,telegram` 与 `GEOIP,telegram` 之间，并严格保持「`IP-CIDR` → `IP-CIDR6` → `IP-ASN`」顺序（均附带 `no-resolve`），防止宽泛 ASN 规则提前覆盖具体 CIDR 子网；不生成 `PROCESS-NAME` 拦截规则。
+
 ## 2.10.2 上游同步
 
 新增 `adblock` 参数，默认 3（AWAvenue）；DNS 保留独立 `dnsipv6` 和禁用 H3，同时继承上游 `listen` 与 `proxy-server-nameserver`。FCM 交由常规规则分流，TUN MTU 为 9000；217heidai Lite 改用 dist 分支的 MRS 文件，各广告源独立缓存。
 
-### 谷歌中国策略组
+### 谷歌中国及海外受限服务策略组
 
+<<<<<<< HEAD
 `data/service-groups.ts` 使用 `defaultProxies`（代理优先，保留 `DIRECT` 可选）生成「谷歌中国」组，并将其展示在「谷歌服务」之前。`builders/rules.ts` 在 `GEOSITE,google@cn` 与 `GEOSITE,google-cn` 前显式匹配 `DOMAIN,dl.google.com`、`DOMAIN-SUFFIX,googleapis.cn` 与 `DOMAIN-SUFFIX,xn--ngstr-lra8j.com`；两者均优先于国内和静态资源规则，保留原有前置广告过滤规则的优先级。
+=======
+`data/service-groups.ts` 使用 `defaultProxies`（代理优先，保留 `DIRECT` 供手动切换）生成「谷歌中国」「OneDrive」「金融服务」与「游戏服务」组，并将「谷歌中国」展示在「谷歌服务」之前。其中「金融服务」「游戏服务」位于 `GEOSITE,cn,DIRECT` 之后，国内金融与 Steam 下载/国区服务已提前直连分流，可避免海外回退 DNS 与 `DIRECT` 出口错配或国内 Google 下载镜像限速。`builders/rules.ts` 在 `GEOSITE,google@cn` 与 `GEOSITE,google-cn` 前显式匹配 `DOMAIN,dl.google.com`、`DOMAIN-SUFFIX,googleapis.cn` 与 `DOMAIN-SUFFIX,xn--ngstr-lra8j.com`；两者均优先于国内和静态资源规则，保留原有前置广告过滤规则的优先级。
+>>>>>>> 0591257 (docs: document Telegram DC routing groups)

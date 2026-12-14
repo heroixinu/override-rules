@@ -92,11 +92,13 @@ Final
 | **VoWiFi/WiFi Calling** | `RULE-SET,VoWiFi` | 匹配 ePDG / 3GPP 与主流运营商 VoWiFi 域名（含 `no-resolve`，已合并原 `VoWiFiCarriers` 补充条目），默认直连，可按运营商网络情况切换出口。 |
 | **静态资源** | `RULE-SET,StaticResources` + `RULE-SET,CDNResources` + `RULE-SET,AdditionalCDNResources` | 置于海外专属服务组之后、`GEOSITE,gfw` 之前，避免抢先命中导致主站与静态资源出口地区分裂。 |
 | **开发者服务** | `GEOSITE,category-dev` | 置于 `GEOSITE,cn` 与 `GEOSITE,github` 之后，避免误拦国内及 Apple 推送域名。 |
-| **游戏服务** | `GEOSITE,category-games` | 置于 `GEOSITE,xbox` 与 `GEOSITE,steam` 之后，避免覆盖 Steam / Xbox 专属分流。 |
+| **OneDrive** | `GEOSITE,onedrive` | 默认走代理（`选择代理`），保留 `DIRECT` 供手动切换。 |
+| **金融服务** | `GEOSITE,category-finance` | 置于 `GEOSITE,cn` 之后，国内金融站点已直连，其余海外金融服务默认走代理（`选择代理`），保留 `DIRECT` 供手动切换。 |
+| **游戏服务** | `GEOSITE,category-games` | 置于 `GEOSITE,cn`、`GEOSITE,xbox` 与 `GEOSITE,steam` 之后，避免覆盖 Steam / Xbox 专属分流；默认走代理（`选择代理`），下载大型游戏时可手动切换为 `DIRECT`。 |
 | **苹果服务** | `GEOSITE,apple` | `apple@cn` 已提前直连，其余 Apple 流量进入该组。 |
 | **谷歌服务** | `GEOSITE,google` | `dl.google.com`、`googleapis.cn`、`xn--ngstr-lra8j.com`、`google@cn` 与 `google-cn` 已由「谷歌中国」组提前处理，其余未被前置规则匹配的 Google 流量进入该组。 |
 | **微软服务** | `GEOSITE,microsoft` | `microsoft@cn` 已提前直连，其余 Microsoft 流量进入该组。 |
-| **Telegram** | `GEOSITE,telegram` + `GEOIP,telegram` | 同时覆盖域名和直接 IP 连接。 |
+| **Telegram** | `GEOSITE,telegram` + 按 DC 划分的 `IP-CIDR` / `IP-CIDR6` / `IP-ASN` + `GEOIP,telegram` | 域名与未命中 DC 段流量走 `Telegram`；已知 DC1/3（美）、DC2/4（欧）、DC5（新）IP/ASN 分别进入 `Telegram-美`、`Telegram-欧`、`Telegram-新`。 |
 | **Netflix** | `GEOSITE,netflix` + `GEOIP,netflix` | 同时覆盖域名和直接 IP 连接。 |
 | **选择代理** | `GEOSITE,steam`（未被 `steam@cn` 命中的部分）+ `GEOSITE,gfw` | Steam 其余流量与 GFW 流量进入通用代理选择。 |
 | **Final** | `MATCH` | 前述规则均未命中的最终兜底。 |
@@ -146,6 +148,14 @@ GEOSITE,category-public-tracker → PT/BT/Tracker
 当前 `VoWiFi` Rule Provider 主要通过 ePDG 域名识别 Wi-Fi Calling 流量，并进入「VoWiFi/WiFi Calling」策略组。
 
 该组默认 `DIRECT`，如果某个运营商或当前网络环境需要代理，可以手动切换出口。
+
+### Telegram 按 DC 分流
+
+脚本为 Telegram 额外提供 `Telegram-美`（DC1/DC3）、`Telegram-欧`（DC2/DC4）、`Telegram-新`（DC5）三个独立策略组，均位于 `Telegram` 之后：
+
+- **默认跟随主组**：三个子组首位候选项均为 `Telegram`，未手动调整时全部流量继续跟随 `Telegram` 组选定的节点，避免在仅含亚太专线的机场上出现反向绕路。
+- **按需切换地区**：可在面板中针对不同 DC 单独切换到对应地区组或节点（例如 DC5 切到新加坡、DC2/DC4 切到欧洲节点）。
+- **规则顺序与兜底**：`GEOSITE,telegram` 之后依次匹配官方 `IP-CIDR`、`IP-CIDR6` 与 `IP-ASN`（均带 `no-resolve`），其余未命中 IP 由 `GEOIP,telegram` 兜底归入 `Telegram`，不插入 `PROCESS-NAME` 拦截规则。
 
 ## 其它功能
 
