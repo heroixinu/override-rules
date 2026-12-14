@@ -138,9 +138,13 @@ describe("buildRules", () => {
         });
         const geoSitePrivate = rules.indexOf("GEOSITE,private,DIRECT");
         const geoIpPrivate = rules.indexOf("GEOIP,private,DIRECT,no-resolve");
+        const ntpDirect = rules.indexOf("AND,((NETWORK,udp),(DST-PORT,123)),DIRECT");
+        const openCode = rules.indexOf("DOMAIN-SUFFIX,opencode.ai,OpenCode");
 
         assert.ok(geoSitePrivate >= 0);
         assert.equal(geoSitePrivate + 1, geoIpPrivate);
+        assert.equal(geoIpPrivate + 1, ntpDirect);
+        assert.equal(ntpDirect + 1, openCode);
         assert.ok(rules.includes("RULE-SET,BlockHttpDNS,HTTPDNS,no-resolve"));
         assert.ok(!rules.includes("RULE-SET,BlockHttpDNS,HTTPDNS"));
         assert.ok(rules.includes("RULE-SET,VoWiFi,VoWiFi/WiFi Calling,no-resolve"));

@@ -127,6 +127,17 @@ describe("Fork 定制回归", () => {
         assert.deepEqual(snifferConfig.sniff.HTTP?.ports, [80, "8080-8880"]);
         assert.ok(snifferConfig["skip-domain"].includes("+.oray.com"));
         assert.ok(snifferConfig["skip-domain"].includes("+.sunlogin.net"));
+        for (const cidr of [
+            "10.0.0.0/8",
+            "192.168.0.0/16",
+            "100.64.0.0/10",
+            "fc00::/7",
+            "5.28.192.0/21",
+            "149.154.160.0/20",
+            "2a0a:f280::/32",
+        ]) {
+            assert.ok(snifferConfig["skip-dst-address"].includes(cidr), cidr);
+        }
         for (const iconUrl of Object.values(ICONS)) {
             assert.ok(!iconUrl.includes("powerfullz/override-rules"), iconUrl);
         }

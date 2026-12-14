@@ -61,6 +61,7 @@ export function buildRules({
         hasTailscale ? `DOMAIN-SUFFIX,ts.net,${PROXY_GROUPS.TAILSCALE}` : null,
         `GEOSITE,private,DIRECT`,
         `GEOIP,private,DIRECT,no-resolve`,
+        `AND,((NETWORK,udp),(DST-PORT,123)),DIRECT`,
         `DOMAIN-SUFFIX,opencode.ai,${PROXY_GROUPS.OPENCODE}`,
         `GEOSITE,category-ip-geo-detect,${PROXY_GROUPS.REGION_DETECTION}`,
         ruleSet("BlockHttpDNS", PROXY_GROUPS.HTTPDNS, true),

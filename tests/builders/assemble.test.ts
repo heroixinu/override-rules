@@ -428,6 +428,7 @@ describe("assembleConfig", () => {
         assert.equal(result["geodata-mode"], true);
         assert.equal(result["geo-auto-update"], true);
         assert.equal(result["geo-update-interval"], 168);
+        assert.equal(result["etag-support"], true);
         assert.ok(result["geox-url"]?.geoip);
         assert.ok(!("EHentai" in (result["rule-providers"] ?? {})));
     });

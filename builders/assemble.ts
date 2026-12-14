@@ -88,6 +88,7 @@ export function assembleConfig(
         "geodata-mode": true,
         "geo-auto-update": true,
         "geo-update-interval": 168,
+        "etag-support": true,
         "geox-url": geoxUrl,
     };
 }

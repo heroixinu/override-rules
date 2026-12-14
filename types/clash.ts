@@ -19,6 +19,7 @@ export interface SnifferConfig {
     "force-dns-mapping": boolean;
     "parse-pure-ip": boolean;
     "skip-domain": string[];
+    "skip-dst-address": string[];
 }
 
 export interface TunConfig {
@@ -105,6 +106,7 @@ export interface ClashConfig {
     "geodata-mode"?: boolean;
     "geo-auto-update"?: boolean;
     "geo-update-interval"?: number;
+    "etag-support"?: boolean;
     "geox-url"?: GeoxUrl;
     "mixed-port"?: number;
     "redir-port"?: number;

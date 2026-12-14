@@ -143,7 +143,7 @@ describe("buildDns", () => {
         assert.equal(dns["direct-nameserver-follow-policy"], false);
         assert.deepEqual(dns.fallback, [
             "https://1.1.1.1/dns-query#故障转移",
-            "tls://8.8.8.8:853#故障转移",
+            "https://8.8.8.8/dns-query#故障转移",
         ]);
         assert.deepEqual(dns["nameserver-policy"]?.["dl.google.com"], DEFAULT_FALLBACK_DNS);
         assert.deepEqual(

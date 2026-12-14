@@ -111,7 +111,7 @@ export const DEFAULT_NAMESERVERS: readonly string[] = [
 /** 默认回退 DNS 服务器（显式经由「故障转移」组出口，纯 IP 加密上游避免 bootstrap 依赖）。 */
 export const DEFAULT_FALLBACK_DNS: readonly string[] = [
     `https://1.1.1.1/dns-query#${PROXY_GROUPS.FALLBACK}`,
-    `tls://8.8.8.8:853#${PROXY_GROUPS.FALLBACK}`,
+    `https://8.8.8.8/dns-query#${PROXY_GROUPS.FALLBACK}`,
 ];
 
 /** Tailscale MagicDNS 解析地址。 */
