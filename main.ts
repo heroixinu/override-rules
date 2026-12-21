@@ -55,6 +55,7 @@ function main(config: ClashConfig): ClashConfig {
     const lists = buildBaseLists({
         landing: nodes.landing,
         landingNodes: nodes.landingNodes,
+        landingCountryNames: nodes.landingCountryNames,
         lowCostNodes: nodes.lowCostNodes,
         nonLandingNodes: nodes.nonLandingNodes,
         tailscaleNodes: nodes.tailscaleNodes,

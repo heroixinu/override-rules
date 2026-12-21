@@ -190,4 +190,30 @@ describe("analyzeNodes", () => {
             ["香港 0.2x", "日本 0.25x", "美国 0.05倍", "新加坡 0.5x", "香港 0.50x"]
         );
     });
+
+    it("落地节点按地区单独归类，阈值为 1 且不影响常规地区分类", () => {
+        const mixed = analyzeNodes(
+            [
+                { name: "HK.01" },
+                { name: "HK.02" },
+                { name: "US.01" },
+                { name: "US.02" },
+                { name: "DE.Saltyfish.fra.中转", "dialer-proxy": "前置代理" },
+                { name: "US.ZGO.中转", "dialer-proxy": "前置代理" },
+                { name: "落地-Tailscale", type: "tailscale", "dialer-proxy": "前置代理" },
+            ],
+            2
+        );
+
+        assert.deepEqual(mixed.countryNames, ["香港", "美国"]);
+        assert.deepEqual(mixed.landingCountryNames, ["美国", "德国"]);
+        assert.deepEqual(
+            mixed.landingCountryNodes["德国"]?.map((n) => n.name),
+            ["DE.Saltyfish.fra.中转"]
+        );
+        assert.deepEqual(
+            mixed.landingCountryNodes["美国"]?.map((n) => n.name),
+            ["US.ZGO.中转"]
+        );
+    });
 });

@@ -119,6 +119,7 @@ export interface BaseLists {
 export interface BuildBaseListsInput {
     landing: boolean;
     landingNodes: ProxyNode[];
+    landingCountryNames: string[];
     lowCostNodes: ProxyNode[];
     nonLandingNodes: ProxyNode[];
     tailscaleNodes: ProxyNode[];
@@ -138,6 +139,10 @@ export interface NodeAnalysis {
     nonLandingNodes: ProxyNode[];
     /** 是否存在落地节点。 */
     landing: boolean;
+    /** 落地节点的地区名（不含后缀）→ 节点数组。 */
+    landingCountryNodes: Record<string, ProxyNode[]>;
+    /** 按权重排序后的落地节点地区名（不含后缀，阈值为 1）。 */
+    landingCountryNames: string[];
     /** 地区名（不含后缀）→ 节点数组。 */
     countryNodes: Record<string, ProxyNode[]>;
     /** 通过阈值过滤并按权重排序后的地区名（不含后缀）。 */

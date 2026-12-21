@@ -19,6 +19,7 @@ function run(args: ScriptArgs, config: ClashConfig): ClashConfig {
     const lists = buildBaseLists({
         landing: nodes.landing,
         landingNodes: nodes.landingNodes,
+        landingCountryNames: nodes.landingCountryNames,
         lowCostNodes: nodes.lowCostNodes,
         nonLandingNodes: nodes.nonLandingNodes,
         tailscaleNodes: nodes.tailscaleNodes,
@@ -231,6 +232,8 @@ describe("assembleConfig", () => {
         );
 
         assert.deepEqual(group(result, PROXY_GROUPS.FRONT_PROXY)?.proxies, [
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
             "DIRECT",
             "香港01",
             "香港02",
@@ -579,5 +582,46 @@ describe("assembleConfig", () => {
                 name
             );
         }
+    });
+
+    it("存在多地区落地节点时生成按地区落地组且自动组排除落地", () => {
+        const result = run(
+            { grouptype: "1", threshold: "1" },
+            {
+                proxies: [
+                    { name: "HK.01" },
+                    { name: "JP.01" },
+                    { name: "DE.Saltyfish" },
+                    { name: "DE.Saltyfish.fra.中转", "dialer-proxy": "前置代理" },
+                    { name: "US.ZGO.中转", "dialer-proxy": "前置代理" },
+                ],
+            }
+        );
+
+        assert.deepEqual(group(result, PROXY_GROUPS.LANDING)?.proxies, [
+            "DE.Saltyfish.fra.中转",
+            "US.ZGO.中转",
+        ]);
+        assert.deepEqual(group(result, "美国落地")?.proxies, ["US.ZGO.中转"]);
+        assert.deepEqual(group(result, "德国落地")?.proxies, ["DE.Saltyfish.fra.中转"]);
+        assert.equal(group(result, "美国落地")?.type, "select");
+        assert.equal(group(result, "德国落地")?.type, "select");
+
+        assert.deepEqual(group(result, PROXY_GROUPS.AUTO)?.proxies, [
+            "香港节点",
+            "日本节点",
+            "德国节点",
+        ]);
+        assert.deepEqual(group(result, PROXY_GROUPS.FALLBACK)?.proxies, [
+            "香港节点",
+            "日本节点",
+            "德国节点",
+        ]);
+        assert.ok(group(result, PROXY_GROUPS.FRONT_PROXY)?.proxies?.includes(PROXY_GROUPS.AUTO));
+        assert.ok(
+            group(result, PROXY_GROUPS.FRONT_PROXY)?.proxies?.includes(PROXY_GROUPS.FALLBACK)
+        );
+        assert.ok(group(result, PROXY_GROUPS.TELEGRAM_EU)?.proxies?.includes("德国落地"));
+        assert.ok(group(result, PROXY_GROUPS.AI_SERVICE)?.proxies?.includes("美国落地"));
     });
 });

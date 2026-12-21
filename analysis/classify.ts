@@ -96,10 +96,12 @@ export function analyzeNodes(nodes: ProxyNode[], threshold: number): NodeAnalysi
     const landing = landingNodes.length > 0;
     const tailscaleNodes = collectTailscale(validNodes);
 
-    // 链式代理激活时，国家/低倍率分类只扫描非落地节点；Tailscale 节点不参与常规分类。
+    // 链式代理激活时，常规国家/低倍率分类只扫描非落地节点；落地节点单独按地区归组（阈值为 1）。
     const scopedNodes = excludeTailscale(landing ? nonLandingNodes : validNodes);
     const countryNodes = collectCountries(scopedNodes);
     const countryNames = getActiveCountryNames(countryNodes, threshold);
+    const landingCountryNodes = collectCountries(excludeTailscale(landingNodes));
+    const landingCountryNames = getActiveCountryNames(landingCountryNodes, 1);
     const lowCostNodes = collectLowCost(scopedNodes);
 
     const regionLayout: RegionLayout =
@@ -117,6 +119,8 @@ export function analyzeNodes(nodes: ProxyNode[], threshold: number): NodeAnalysi
         landingNodes,
         nonLandingNodes,
         landing,
+        landingCountryNodes,
+        landingCountryNames,
         countryNodes,
         countryNames,
         regionLayout,

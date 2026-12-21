@@ -9,6 +9,7 @@ function buildInput(overrides: Partial<BuildBaseListsInput> = {}): BuildBaseList
     return {
         landing: false,
         landingNodes: [],
+        landingCountryNames: [],
         lowCostNodes: [],
         nonLandingNodes: [],
         tailscaleNodes: [],
@@ -29,21 +30,27 @@ describe("buildBaseLists", () => {
         assert.deepEqual(lists.frontProxySelector, ["DIRECT"]);
     });
 
-    it("分组模式下地区组排在兜底之前", () => {
+    it("分组模式下 defaultFallback 排除落地组，并将按地区落地组加入常规候选", () => {
         const lists = buildBaseLists(
             buildInput({
                 landing: true,
-                landingNodes: [{ name: "落地A", "dialer-proxy": "前置代理" }],
+                landingNodes: [
+                    { name: "DE.Saltyfish.fra.中转", "dialer-proxy": "前置代理" },
+                    { name: "US.ZGO.中转", "dialer-proxy": "前置代理" },
+                ],
+                landingCountryNames: ["美国", "德国"],
                 nonLandingNodes: [{ name: "中转A" }],
                 regions: { mode: "grouped", groupedCountries: ["香港"], flattenedNodes: [] },
             })
         );
 
-        assert.deepEqual(lists.defaultFallback, [PROXY_GROUPS.LANDING, "香港节点"]);
+        assert.deepEqual(lists.defaultFallback, ["香港节点"]);
         assert.deepEqual(lists.defaultSelector, [
             PROXY_GROUPS.AUTO,
             PROXY_GROUPS.FALLBACK,
             PROXY_GROUPS.LANDING,
+            "美国落地",
+            "德国落地",
             "香港节点",
             PROXY_GROUPS.MANUAL,
             "DIRECT",
@@ -51,6 +58,8 @@ describe("buildBaseLists", () => {
         assert.deepEqual(lists.defaultProxies, [
             PROXY_GROUPS.SELECT,
             PROXY_GROUPS.LANDING,
+            "美国落地",
+            "德国落地",
             "香港节点",
             PROXY_GROUPS.MANUAL,
             "DIRECT",
@@ -58,9 +67,18 @@ describe("buildBaseLists", () => {
         assert.deepEqual(lists.defaultProxiesDirect, [
             "DIRECT",
             PROXY_GROUPS.LANDING,
+            "美国落地",
+            "德国落地",
             "香港节点",
             PROXY_GROUPS.SELECT,
             PROXY_GROUPS.MANUAL,
+        ]);
+        assert.deepEqual(lists.frontProxySelector, [
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
+            "香港节点",
+            "DIRECT",
+            "中转A",
         ]);
     });
 
@@ -80,7 +98,13 @@ describe("buildBaseLists", () => {
         assert.deepEqual(lists.defaultFallback, [{ proxies: ["香港01", "香港02"] }]);
         assert.deepEqual(lists.defaultProxies, [{ proxies: ["香港01", "香港02"] }, "DIRECT"]);
         assert.deepEqual(lists.defaultProxiesDirect, ["DIRECT", { proxies: ["香港01", "香港02"] }]);
-        assert.deepEqual(lists.frontProxySelector, ["DIRECT", "香港01", "香港02"]);
+        assert.deepEqual(lists.frontProxySelector, [
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
+            "DIRECT",
+            "香港01",
+            "香港02",
+        ]);
     });
 
     it("展平 + regex 使用 include-all，并排除落地节点", () => {
@@ -99,7 +123,6 @@ describe("buildBaseLists", () => {
         );
 
         assert.deepEqual(lists.defaultFallback, [
-            PROXY_GROUPS.LANDING,
             { "include-all": true, "exclude-filter": "^(?:落地A)$" },
         ]);
         assert.deepEqual(lists.defaultSelector, [
@@ -121,7 +144,12 @@ describe("buildBaseLists", () => {
             PROXY_GROUPS.LOW_COST,
         ]);
         // 前置代理必须显式枚举非落地节点，避免与落地节点的 dialer-proxy 形成循环。
-        assert.deepEqual(lists.frontProxySelector, ["DIRECT", "香港01"]);
+        assert.deepEqual(lists.frontProxySelector, [
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
+            "DIRECT",
+            "香港01",
+        ]);
     });
 
     it("全落地时不含 include-all，回退到落地节点/DIRECT", () => {
@@ -167,7 +195,7 @@ describe("buildBaseLists", () => {
             })
         );
 
-        assert.deepEqual(lists.defaultFallback[1], {
+        assert.deepEqual(lists.defaultFallback[0], {
             "include-all": true,
             "exclude-filter": "^(?:落地\\(A\\.1\\))$",
         });
@@ -198,7 +226,12 @@ describe("buildBaseLists", () => {
         assert.deepEqual(lists.defaultProxies[1], expectedSource);
         assert.deepEqual(lists.defaultProxiesDirect[2], expectedSource);
         // 前置代理显式枚举非落地节点时也不能包含 Tailscale。
-        assert.deepEqual(lists.frontProxySelector, ["DIRECT", "香港01"]);
+        assert.deepEqual(lists.frontProxySelector, [
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
+            "DIRECT",
+            "香港01",
+        ]);
     });
 
     it("分组模式下前置代理排除 Tailscale 节点", () => {
@@ -213,6 +246,12 @@ describe("buildBaseLists", () => {
             })
         );
 
-        assert.deepEqual(lists.frontProxySelector, ["香港节点", "DIRECT", "香港01"]);
+        assert.deepEqual(lists.frontProxySelector, [
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
+            "香港节点",
+            "DIRECT",
+            "香港01",
+        ]);
     });
 });

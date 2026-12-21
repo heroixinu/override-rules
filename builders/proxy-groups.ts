@@ -8,7 +8,7 @@
  */
 
 import { countriesMeta } from "../data/countries";
-import { countryGroupName, PROXY_GROUPS } from "../data/group-names";
+import { countryGroupName, landingCountryGroupName, PROXY_GROUPS } from "../data/group-names";
 import { ICONS } from "../data/icons";
 import { LOW_COST_NODE_MATCHER } from "../data/low-cost";
 import { serviceGroups } from "../data/service-groups";
@@ -55,6 +55,13 @@ function buildFrontGroups(ctx: GroupBuildContext): Array<ProxyGroup | null> {
                   ctx.nodes.landingNodes.map((node) => node.name)
               )
             : null,
+        ...ctx.nodes.landingCountryNames.map((country) =>
+            selectGroup(
+                landingCountryGroupName(country),
+                countriesMeta[country].icon,
+                ctx.nodes.landingCountryNodes[country].map((node) => node.name)
+            )
+        ),
     ];
 }
 
