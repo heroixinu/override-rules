@@ -2,7 +2,7 @@
  * 基础候选列表构建：为各策略组提供可复用的代理选项集合。
  */
 
-import { countryGroupName, PROXY_GROUPS } from "../data/group-names";
+import { countryGroupName, landingCountryGroupName, PROXY_GROUPS } from "../data/group-names";
 import { buildList } from "../utils/common";
 import { buildNodeExcludeFilter } from "../utils/regex";
 import type {
@@ -44,14 +44,14 @@ function buildFlattenedNodeSource(
  * 展平布局下的基础候选列表。
  */
 interface FlattenedListsInput {
-    landing: boolean;
+    landingGroups: string[];
     hasLowCost: boolean;
     flattenedNodeSource: ProxyGroupNodeSource | null;
     flattenedNodes: ProxyNode[];
 }
 
 function buildFlattenedBaseLists({
-    landing,
+    landingGroups,
     hasLowCost,
     flattenedNodeSource,
     flattenedNodes,
@@ -61,24 +61,29 @@ function buildFlattenedBaseLists({
     // 展平模式下服务组也不再引用「选择代理」，而是与 SELECT 共用同一份展平节点来源，
     // 避免服务组仍然停留在「引用一个已展平的组」的中间状态。
     const defaultSelector: ProxyGroupCandidate[] = buildList<ProxyGroupCandidate>(
-        landing && PROXY_GROUPS.LANDING,
+        landingGroups,
         flattenedNodeSource,
         hasLowCost && PROXY_GROUPS.LOW_COST,
         "DIRECT"
     );
 
-    // 这里允许返回空列表，最终由 `templates/proxy-group.ts` 的构造工厂补 `DIRECT`。
-    const defaultFallback: ProxyGroupCandidate[] = buildList<ProxyGroupCandidate>(
-        landing && PROXY_GROUPS.LANDING,
-        flattenedNodeSource
-    );
+    // 存在非落地节点时，自动选择/故障转移排除落地组，避免海外 DNS fallback 绕道落地节点，
+    // 也保证前置代理可以安全引用自动选择/故障转移而不形成循环；全落地时才回退到落地组。
+    const hasNonLanding = flattenedNodeSource !== null;
+    const defaultFallback: ProxyGroupCandidate[] = hasNonLanding
+        ? buildList<ProxyGroupCandidate>(flattenedNodeSource)
+        : buildList<ProxyGroupCandidate>(landingGroups);
 
     // 展平模式即使启用 regex 也要显式枚举非落地节点：前置代理组不能包含落地节点，
     // 否则会和 `dialer-proxy: "前置代理"` 形成循环引用。Tailscale 节点同理不应作为前置代理。
-    const frontProxySelector = buildList(
-        "DIRECT",
-        flattenedNodes.map((node) => node.name)
-    );
+    const frontProxySelector = hasNonLanding
+        ? buildList(
+              PROXY_GROUPS.AUTO,
+              PROXY_GROUPS.FALLBACK,
+              "DIRECT",
+              flattenedNodes.map((node) => node.name)
+          )
+        : buildList("DIRECT");
 
     return {
         defaultSelector,
@@ -86,7 +91,7 @@ function buildFlattenedBaseLists({
         defaultProxies: [...defaultSelector],
         defaultProxiesDirect: buildList<ProxyGroupCandidate>(
             "DIRECT",
-            landing && PROXY_GROUPS.LANDING,
+            landingGroups,
             flattenedNodeSource,
             hasLowCost && PROXY_GROUPS.LOW_COST
         ),
@@ -99,7 +104,7 @@ function buildFlattenedBaseLists({
  * 分组布局下的基础候选列表。
  */
 interface GroupedListsInput {
-    landing: boolean;
+    landingGroups: string[];
     regexFilter: boolean;
     hasLowCost: boolean;
     suffixedCountryNames: string[];
@@ -108,7 +113,7 @@ interface GroupedListsInput {
 }
 
 function buildGroupedBaseLists({
-    landing,
+    landingGroups,
     regexFilter,
     hasLowCost,
     suffixedCountryNames,
@@ -122,17 +127,16 @@ function buildGroupedBaseLists({
         .filter((node) => !tailscaleNames.has(node.name))
         .map((node) => node.name);
 
-    // 这里允许返回空列表，最终由 `templates/proxy-group.ts` 的构造工厂补 `DIRECT`。
-    const defaultFallback: ProxyGroupCandidate[] = buildList<ProxyGroupCandidate>(
-        landing && PROXY_GROUPS.LANDING,
-        suffixedCountryNames
-    );
+    // 分组模式必然存在非落地地区组；自动选择/故障转移仅使用非落地地区组，
+    // 防止故障转移与海外 DNS fallback 被落地节点抢占，并允许前置代理安全引用这两个自动组。
+    const defaultFallback: ProxyGroupCandidate[] =
+        buildList<ProxyGroupCandidate>(suffixedCountryNames);
 
     return {
         defaultSelector: buildList<ProxyGroupCandidate>(
             PROXY_GROUPS.AUTO,
             PROXY_GROUPS.FALLBACK,
-            landing && PROXY_GROUPS.LANDING,
+            landingGroups,
             suffixedCountryNames,
             hasLowCost && PROXY_GROUPS.LOW_COST,
             PROXY_GROUPS.MANUAL,
@@ -140,7 +144,7 @@ function buildGroupedBaseLists({
         ),
         defaultProxies: buildList(
             PROXY_GROUPS.SELECT,
-            landing && PROXY_GROUPS.LANDING,
+            landingGroups,
             suffixedCountryNames,
             hasLowCost && PROXY_GROUPS.LOW_COST,
             PROXY_GROUPS.MANUAL,
@@ -148,7 +152,7 @@ function buildGroupedBaseLists({
         ),
         defaultProxiesDirect: buildList(
             "DIRECT",
-            landing && PROXY_GROUPS.LANDING,
+            landingGroups,
             suffixedCountryNames,
             hasLowCost && PROXY_GROUPS.LOW_COST,
             PROXY_GROUPS.SELECT,
@@ -156,6 +160,8 @@ function buildGroupedBaseLists({
         ),
         defaultFallback,
         frontProxySelector: buildList(
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
             suffixedCountryNames,
             "DIRECT",
             !regexFilter && frontProxyNames
@@ -170,6 +176,7 @@ function buildGroupedBaseLists({
 export function buildBaseLists({
     landing,
     landingNodes,
+    landingCountryNames,
     lowCostNodes,
     nonLandingNodes,
     tailscaleNodes,
@@ -177,11 +184,14 @@ export function buildBaseLists({
     regions,
 }: BuildBaseListsInput): BaseLists {
     const suffixedCountryNames = regions.groupedCountries.map(countryGroupName);
+    const landingGroups = landing
+        ? [PROXY_GROUPS.LANDING, ...landingCountryNames.map(landingCountryGroupName)]
+        : [];
     const hasLowCost = lowCostNodes.length > 0 || regexFilter;
 
     if (regions.mode === "flattened") {
         return buildFlattenedBaseLists({
-            landing,
+            landingGroups,
             hasLowCost,
             flattenedNodeSource: buildFlattenedNodeSource(
                 regions.flattenedNodes,
@@ -194,7 +204,7 @@ export function buildBaseLists({
     }
 
     return buildGroupedBaseLists({
-        landing,
+        landingGroups,
         regexFilter,
         hasLowCost,
         suffixedCountryNames,
