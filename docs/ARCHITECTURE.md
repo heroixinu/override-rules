@@ -70,7 +70,7 @@ flowchart TD
 | `args/parse.ts` | URL 参数解析与默认值回填 | `buildFeatureFlags()` |
 | `data/urls.ts` | CDN 与测速端点 | `CDN_URL`, `SPEEDTEST_URL` |
 | `data/icons.ts` | 代理组图标集中定义 | `ICONS` |
-| `data/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()` |
+| `data/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()`, `landingCountryGroupName()` |
 | `data/countries.ts` | 国家/地区元数据；派生匹配正则 | `countriesMeta`, `countryRegexMap`, `countryExcludeRegexMap` |
 | `data/low-cost.ts` | 低倍率节点匹配器 | `LOW_COST_NODE_MATCHER` |
 | `data/service-groups.ts` | 服务代理组的声明式目录 | `serviceGroups` |
@@ -110,10 +110,10 @@ flowchart TD
 
 `dialer-proxy` 在 Clash 链式代理中表示当前节点通过指定代理拨号。脚本据此自动区分：
 
-- 包含 `dialer-proxy: "前置代理"` 字段的节点 → **落地节点**（目标/出口节点），归入「落地节点」组
-- 其余所有节点 → **非落地节点**（中继/普通节点），归入国家地区分组和「前置代理」组
+- 包含 `dialer-proxy: "前置代理"` 字段的节点 → **落地节点**（目标/出口节点），归入「落地节点」组；同时单独按地区（阈值 `1`、排除 Tailscale）生成 `${地区}落地` 选择组（如「美国落地」「德国落地」）
+- 其余所有节点 → **非落地节点**（中继/普通节点），归入常规国家地区分组和「前置代理」组
 
-变量 `landing` 为 `true` 当且仅当存在落地节点（`landingNodes.length > 0`）。只要出现落地节点，就会生成「落地节点」与「前置代理」组；全落地时地区分类为空，「前置代理」组仅保留 `DIRECT`。地区与低倍率分类始终只扫描非落地节点。
+变量 `landing` 为 `true` 当且仅当存在落地节点（`landingNodes.length > 0`）。只要出现落地节点，就会生成「落地节点」、各 `${地区}落地` 与「前置代理」组；存在非落地节点时，「自动选择」「故障转移」仅包含非落地候选（防止海外 DNS `fallback` 绕道落地节点），且「前置代理」会包含「自动选择」「故障转移」以实现前置自动容灾且无循环引用。全落地时地区分类为空，「自动选择」「故障转移」回退至落地组，「前置代理」组仅保留 `DIRECT`。常规地区与低倍率分类始终只扫描非落地节点。
 
 ### 节点分类
 
