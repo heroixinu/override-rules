@@ -86,11 +86,18 @@ describe("assembleConfig", () => {
         assert.ok(!("hosts" in result));
     });
 
-    it("full=true 时追加完整内核参数", () => {
-        const result = run({ full: "true" }, CONFIG);
-        assert.equal(result["mixed-port"], 7890);
-        assert.equal(result["external-controller"], ":9999");
-        assert.equal(result.mode, "rule");
+    it("full=true 时追加完整内核参数，仅 fakeip=true 时启用 store-fake-ip", () => {
+        const redirResult = run({ full: "true" }, CONFIG);
+        assert.equal(redirResult["mixed-port"], 7890);
+        assert.equal(redirResult["external-controller"], ":9999");
+        assert.equal(redirResult.mode, "rule");
+        assert.deepEqual(redirResult.profile, { "store-selected": true });
+
+        const fakeIpResult = run({ full: "true", fakeip: "true" }, CONFIG);
+        assert.deepEqual(fakeIpResult.profile, {
+            "store-selected": true,
+            "store-fake-ip": true,
+        });
     });
 
     it("full 默认关闭", () => {

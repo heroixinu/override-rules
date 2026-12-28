@@ -14,6 +14,7 @@ import type { DnsFallbackFilter } from "../types/clash";
 export const FAKE_IP_FILTER: readonly string[] = [
     // 规则集
     "geosite:connectivity-check",
+    "geosite:private",
     "geosite:cn",
 
     // 局域网与保留域名
@@ -200,9 +201,19 @@ export const FAKE_IP_FILTER: readonly string[] = [
     "+.sandai.net",
     "+.n0808.com",
 
-    // T-Mobile / Ultra Mobile VoWiFi
+    // VoWiFi / WiFi Calling
     "+.3gppnetwork.org",
     "+.pub.3gppnetwork.org",
+    "gspe1-ssl.ls.apple.com",
+    "+.wo.vzwwo.com",
+    "+.vowifi.jio.com",
+    "+.wlan.three.com.hk",
+    "+.wlan.three.com.mo",
+    "+.ims.beeline.kz",
+    "+.vowifi.mobifone.vn",
+    "+.weconnect.globe.com.ph",
+    "+.vowifi.mtnirancell.ir",
+    "+.vowifi.rm-n.jp",
 
     // 网易 UU 加速器
     "+.uu.163.com",

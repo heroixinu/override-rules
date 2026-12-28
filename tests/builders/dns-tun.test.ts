@@ -12,11 +12,25 @@ import {
 } from "../../data/dns";
 
 describe("buildDns", () => {
-    it("fake-ip 模式包含 fake-ip-filter", () => {
+    it("fake-ip 模式包含 fake-ip-filter 且不依赖 fallback 或故障转移", () => {
         const dns = buildDns({ fakeIPEnabled: true, dnsIpv6Enabled: false });
         assert.equal(dns["enhanced-mode"], "fake-ip");
+        assert.equal(dns["fake-ip-range"], "198.18.0.1/16");
+        assert.equal(dns["fake-ip-filter-mode"], "blacklist");
+        assert.equal(dns["respect-rules"], false);
+        assert.equal("fallback" in dns, false);
+        assert.equal("fallback-filter" in dns, false);
+        assert.equal(dns["nameserver-policy"], undefined);
         assert.ok(Array.isArray(dns["fake-ip-filter"]));
         assert.ok(dns["fake-ip-filter"]?.length);
+
+        const tailscaleDns = buildDns({
+            fakeIPEnabled: true,
+            dnsIpv6Enabled: false,
+            hasTailscale: true,
+        });
+        assert.deepEqual(tailscaleDns["nameserver-policy"]?.["+.ts.net"], [TAILSCALE_MAGIC_DNS]);
+        assert.equal("fallback" in tailscaleDns, false);
     });
 
     it("redir-host 模式不含 fake-ip-filter", () => {
@@ -25,8 +39,8 @@ describe("buildDns", () => {
         assert.equal(dns["fake-ip-filter"], undefined);
     });
 
-    it("继承上游 nameserver-policy 与 fake-ip-filter", () => {
-        const dns = buildDns({
+    it("fake-ip 与 redir-host 均正确继承上游 nameserver-policy 与 fake-ip-filter", () => {
+        const fakeIpDns = buildDns({
             fakeIPEnabled: true,
             dnsIpv6Enabled: false,
             upstreamDns: {
@@ -40,12 +54,29 @@ describe("buildDns", () => {
                 "fake-ip-filter": ["+.example.org"],
             },
         });
-        assert.deepEqual(dns["nameserver-policy"]?.["+.example.org"], ["223.5.5.5"]);
+        assert.deepEqual(fakeIpDns["nameserver-policy"], { "+.example.org": ["223.5.5.5"] });
+        assert.ok(fakeIpDns["fake-ip-filter"]?.includes("+.example.org"));
+
+        const redirDns = buildDns({
+            fakeIPEnabled: false,
+            dnsIpv6Enabled: false,
+            upstreamDns: {
+                enable: true,
+                ipv6: false,
+                "prefer-h3": true,
+                "enhanced-mode": "redir-host",
+                nameserver: [],
+                fallback: [],
+                "nameserver-policy": { "+.example.org": ["223.5.5.5"] },
+                "fake-ip-filter": ["+.example.org"],
+            },
+        });
+        assert.deepEqual(redirDns["nameserver-policy"]?.["+.example.org"], ["223.5.5.5"]);
         assert.deepEqual(
-            dns["nameserver-policy"]?.["geosite:geolocation-!cn,gfw"],
+            redirDns["nameserver-policy"]?.["geosite:geolocation-!cn,gfw"],
             DEFAULT_FALLBACK_DNS
         );
-        assert.ok(dns["fake-ip-filter"]?.includes("+.example.org"));
+        assert.ok(redirDns["fake-ip-filter"]?.includes("+.example.org"));
     });
 
     it("继承上游 proxy-server-nameserver 并去重", () => {
@@ -177,10 +208,14 @@ describe("buildDns", () => {
         assert.ok(!FAKE_IP_FILTER.includes("dig.io.mi.com"));
         assert.ok(!FAKE_IP_FILTER.includes("*.xiami.com"));
         for (const entry of [
+            "geosite:private",
             "tailscale.com",
             "*.tailscale.com",
             "geosite:cn",
             "+.3gppnetwork.org",
+            "gspe1-ssl.ls.apple.com",
+            "+.wo.vzwwo.com",
+            "+.wlan.three.com.hk",
             "+.steamcontent.com",
             "*.router.asus.com",
             "+.oray.com",

@@ -160,6 +160,29 @@ function createBaseDnsConfig(
     dnsIpv6Enabled: boolean,
     hasTailscale: boolean
 ): DnsConfig {
+    if (mode === "fake-ip") {
+        return {
+            enable: true,
+            ipv6: dnsIpv6Enabled,
+            "prefer-h3": false,
+            "enhanced-mode": "fake-ip",
+            "fake-ip-range": "198.18.0.1/16",
+            "fake-ip-filter-mode": "blacklist",
+            "use-hosts": true,
+            "cache-algorithm": "arc",
+            "respect-rules": false,
+            "default-nameserver": [...DEFAULT_BOOTSTRAP_DNS],
+            nameserver: [...DEFAULT_NAMESERVERS],
+            "proxy-server-nameserver": [...DEFAULT_NAMESERVERS],
+            "direct-nameserver": [...DEFAULT_NAMESERVERS],
+            "direct-nameserver-follow-policy": false,
+            ...(hasTailscale && {
+                "nameserver-policy": { "+.ts.net": [TAILSCALE_MAGIC_DNS] },
+            }),
+            "fake-ip-filter": [...FAKE_IP_FILTER],
+        };
+    }
+
     return {
         enable: true,
         ipv6: dnsIpv6Enabled,
@@ -175,7 +198,6 @@ function createBaseDnsConfig(
         "direct-nameserver-follow-policy": false,
         "nameserver-policy": buildDefaultNameserverPolicy(hasTailscale),
         "fallback-filter": cloneDefaultFallbackFilter(),
-        ...(mode === "fake-ip" && { "fake-ip-filter": [...FAKE_IP_FILTER] }),
     };
 }
 
