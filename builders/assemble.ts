@@ -62,7 +62,7 @@ export function assembleConfig(
     const adblockProvider = providersBySource[flags.adblockSource];
 
     return {
-        proxies: buildProxies(nodes.allNodes, flags.forceUDP),
+        proxies: buildProxies(nodes.allNodes, flags.forceUDP, nodes.landingCountryNodes),
         ...(config.hosts !== undefined && { hosts: config.hosts }),
         ...(flags.fullConfig && buildFullConfig(flags)),
         "proxy-groups": appendGlobalGroup(proxyGroups),
