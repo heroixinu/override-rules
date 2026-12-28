@@ -112,7 +112,10 @@ function buildTailGroups(ctx: GroupBuildContext): Array<ProxyGroup | null> {
 function buildRegionGroups(ctx: GroupBuildContext): Array<ProxyGroup | null> {
     const { flags, nodes } = ctx;
     const hasLowCost = nodes.lowCostNodes.length > 0 || flags.regexFilter;
-    const tailscaleExcludeFilter = buildNodeExcludeFilter(nodes.tailscaleNodes);
+    const regionExcludeFilter = buildNodeExcludeFilter([
+        ...nodes.landingNodes,
+        ...nodes.tailscaleNodes,
+    ]);
 
     const lowCostGroup = hasLowCost
         ? buildGroupByType({
@@ -124,9 +127,7 @@ function buildRegionGroups(ctx: GroupBuildContext): Array<ProxyGroup | null> {
                   : {
                         "include-all": true as const,
                         filter: LOW_COST_NODE_MATCHER.pattern,
-                        ...(tailscaleExcludeFilter
-                            ? { "exclude-filter": tailscaleExcludeFilter }
-                            : {}),
+                        ...(regionExcludeFilter ? { "exclude-filter": regionExcludeFilter } : {}),
                     },
           })
         : null;
@@ -134,7 +135,7 @@ function buildRegionGroups(ctx: GroupBuildContext): Array<ProxyGroup | null> {
     const countryGroups = nodes.regionLayout.groupedCountries.map((country) => {
         const meta = countriesMeta[country];
 
-        const excludeFilter = combineExcludeFilters(meta.excludePattern, tailscaleExcludeFilter);
+        const excludeFilter = combineExcludeFilters(meta.excludePattern, regionExcludeFilter);
         const nodeSource = flags.regexFilter
             ? {
                   "include-all": true as const,

@@ -415,6 +415,34 @@ describe("assembleConfig", () => {
         );
     });
 
+    it("regex 分组模式下地区组与低倍率组同时排除落地节点与 Tailscale，避免前置循环", () => {
+        const result = run(
+            { regex: "true", threshold: "1" },
+            {
+                proxies: [
+                    { name: "HK.01" },
+                    { name: "JP.01" },
+                    { name: "US.01" },
+                    { name: "DE.01" },
+                    { name: "US.ZGO.中转", "dialer-proxy": "前置代理" },
+                    { name: "DE.Saltyfish.fra.中转", "dialer-proxy": "前置代理" },
+                    { name: "美国-Tailscale 低倍率", type: "tailscale" },
+                ],
+            }
+        );
+
+        const nodeExclude =
+            "^(?:US\\.ZGO\\.中转|DE\\.Saltyfish\\.fra\\.中转|美国-Tailscale 低倍率)$";
+        assert.equal(
+            group(result, "美国节点")?.["exclude-filter"],
+            `美属|亚美尼亚|圣多美|普林西比|${nodeExclude}`
+        );
+        assert.equal(group(result, "德国节点")?.["exclude-filter"], `瓜德罗普|${nodeExclude}`);
+        assert.equal(group(result, PROXY_GROUPS.LOW_COST)?.["exclude-filter"], nodeExclude);
+        assert.ok(group(result, "美国前置")?.proxies?.includes("美国节点"));
+        assert.ok(group(result, "德国前置")?.proxies?.includes("德国节点"));
+    });
+
     it("regex 展平模式同时排除落地节点与 Tailscale", () => {
         const result = run(
             { regex: "true" },
