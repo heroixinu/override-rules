@@ -8,6 +8,9 @@ const NODE_SUFFIX = "节点";
 /** 地区落地组名称的统一后缀，例如「德国」→「德国落地」。 */
 const LANDING_SUFFIX = "落地";
 
+/** 地区前置组名称的统一后缀，例如「美国」→「美国前置」。 */
+const FRONT_PROXY_SUFFIX = "前置";
+
 /** 所有策略组的显示名称。 */
 export const PROXY_GROUPS = {
     SELECT: "选择代理",
@@ -73,4 +76,12 @@ export function countryGroupName(country: string): string {
  */
 export function landingCountryGroupName(country: string): string {
     return `${country}${LANDING_SUFFIX}`;
+}
+
+/**
+ * 将纯地区名转换为带前置后缀的代理组名称。
+ * @param country - 纯地区名（不含后缀），例如「美国」
+ */
+export function frontProxyCountryGroupName(country: string): string {
+    return `${country}${FRONT_PROXY_SUFFIX}`;
 }

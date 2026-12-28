@@ -6,6 +6,7 @@ import { analyzeNodes } from "../../analysis/classify";
 import { buildBaseLists } from "../../builders/base-lists";
 import { assembleConfig } from "../../builders/assemble";
 import { buildProxyGroups } from "../../builders/proxy-groups";
+import { countriesMeta } from "../../data/countries";
 import { PROXY_GROUPS } from "../../data/group-names";
 import { ruleSets } from "../../data/rule-sets";
 import type { ClashConfig } from "../../types/clash";
@@ -584,23 +585,58 @@ describe("assembleConfig", () => {
         }
     });
 
-    it("存在多地区落地节点时生成按地区落地组且自动组排除落地", () => {
-        const result = run(
-            { grouptype: "1", threshold: "1" },
-            {
-                proxies: [
-                    { name: "HK.01" },
-                    { name: "JP.01" },
-                    { name: "DE.Saltyfish" },
-                    { name: "DE.Saltyfish.fra.中转", "dialer-proxy": "前置代理" },
-                    { name: "US.ZGO.中转", "dialer-proxy": "前置代理" },
-                ],
-            }
+    it("存在多地区落地节点时生成按地区落地组与按地区前置组且自动组排除落地", () => {
+        const inputConfig: ClashConfig = {
+            proxies: [
+                { name: "HK.01" },
+                { name: "JP.01" },
+                { name: "DE.Saltyfish" },
+                { name: "DE.Saltyfish.fra.中转", "dialer-proxy": "前置代理" },
+                { name: "US.ZGO.中转", "dialer-proxy": "前置代理" },
+                { name: "落地A", "dialer-proxy": "前置代理" },
+            ],
+        };
+        const snapshot = structuredClone(inputConfig);
+        const result = run({ grouptype: "1", threshold: "1" }, inputConfig);
+
+        const groupNames = (result["proxy-groups"] ?? []).map((item) => item.name);
+        const frontIdx = groupNames.indexOf(PROXY_GROUPS.FRONT_PROXY);
+        assert.ok(frontIdx >= 0);
+        assert.deepEqual(groupNames.slice(frontIdx, frontIdx + 4), [
+            PROXY_GROUPS.FRONT_PROXY,
+            "美国前置",
+            "德国前置",
+            PROXY_GROUPS.LANDING,
+        ]);
+
+        const frontProxies = group(result, PROXY_GROUPS.FRONT_PROXY)?.proxies ?? [];
+        const usFront = group(result, "美国前置");
+        const deFront = group(result, "德国前置");
+        assert.equal(usFront?.type, "select");
+        assert.equal(deFront?.type, "select");
+        assert.equal(usFront?.icon, countriesMeta["美国"].icon);
+        assert.equal(deFront?.icon, countriesMeta["德国"].icon);
+        assert.deepEqual(usFront?.proxies, [PROXY_GROUPS.FRONT_PROXY, ...frontProxies]);
+        assert.deepEqual(deFront?.proxies, [PROXY_GROUPS.FRONT_PROXY, ...frontProxies]);
+
+        assert.equal(
+            result.proxies?.find((node) => node.name === "US.ZGO.中转")?.["dialer-proxy"],
+            "美国前置"
         );
+        assert.equal(
+            result.proxies?.find((node) => node.name === "DE.Saltyfish.fra.中转")?.["dialer-proxy"],
+            "德国前置"
+        );
+        assert.equal(
+            result.proxies?.find((node) => node.name === "落地A")?.["dialer-proxy"],
+            PROXY_GROUPS.FRONT_PROXY
+        );
+        assert.deepEqual(inputConfig, snapshot);
 
         assert.deepEqual(group(result, PROXY_GROUPS.LANDING)?.proxies, [
             "DE.Saltyfish.fra.中转",
             "US.ZGO.中转",
+            "落地A",
         ]);
         assert.deepEqual(group(result, "美国落地")?.proxies, ["US.ZGO.中转"]);
         assert.deepEqual(group(result, "德国落地")?.proxies, ["DE.Saltyfish.fra.中转"]);
@@ -623,5 +659,54 @@ describe("assembleConfig", () => {
         );
         assert.ok(group(result, PROXY_GROUPS.TELEGRAM_EU)?.proxies?.includes("德国落地"));
         assert.ok(group(result, PROXY_GROUPS.AI_SERVICE)?.proxies?.includes("美国落地"));
+
+        for (const name of [
+            PROXY_GROUPS.SELECT,
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
+            PROXY_GROUPS.AI_SERVICE,
+        ]) {
+            const candidates = group(result, name)?.proxies ?? [];
+            assert.ok(!candidates.includes("美国前置"), `${name} 不应包含 美国前置`);
+            assert.ok(!candidates.includes("德国前置"), `${name} 不应包含 德国前置`);
+        }
+        assert.ok(group(result, PROXY_GROUPS.GLOBAL)?.proxies?.includes("美国前置"));
+        assert.ok(group(result, PROXY_GROUPS.GLOBAL)?.proxies?.includes("德国前置"));
+    });
+
+    it("全落地含地区节点时对应前置组回退为 [前置代理, DIRECT]", () => {
+        const result = run({}, { proxies: [{ name: "US.落地A", "dialer-proxy": "前置代理" }] });
+
+        assert.deepEqual(group(result, PROXY_GROUPS.FRONT_PROXY)?.proxies, ["DIRECT"]);
+        assert.deepEqual(group(result, "美国前置")?.proxies, [PROXY_GROUPS.FRONT_PROXY, "DIRECT"]);
+        assert.equal(
+            result.proxies?.find((node) => node.name === "US.落地A")?.["dialer-proxy"],
+            "美国前置"
+        );
+    });
+
+    it("展平 + regex 含地区落地节点与 Tailscale 时前置组排除落地与 Tailscale 并改写 dialer-proxy", () => {
+        const result = run(
+            { regex: "true" },
+            {
+                proxies: [
+                    { name: "香港01" },
+                    { name: "US.落地A", "dialer-proxy": "前置代理" },
+                    { name: "Tailscale出口", type: "tailscale" },
+                ],
+            }
+        );
+
+        assert.deepEqual(group(result, "美国前置")?.proxies, [
+            PROXY_GROUPS.FRONT_PROXY,
+            PROXY_GROUPS.AUTO,
+            PROXY_GROUPS.FALLBACK,
+            "DIRECT",
+            "香港01",
+        ]);
+        assert.equal(
+            result.proxies?.find((node) => node.name === "US.落地A")?.["dialer-proxy"],
+            "美国前置"
+        );
     });
 });
