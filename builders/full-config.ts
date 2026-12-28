@@ -26,6 +26,9 @@ export function buildFullConfig(flags: FeatureFlags): ClashConfig {
         "geodata-loader": "standard",
         "external-controller": ":9999",
         "disable-keep-alive": !flags.keepAliveEnabled,
-        profile: { "store-selected": true },
+        profile: {
+            "store-selected": true,
+            ...(flags.fakeIPEnabled && { "store-fake-ip": true }),
+        },
     };
 }
