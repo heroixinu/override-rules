@@ -176,6 +176,18 @@ describe("buildDns", () => {
         assert.ok(FAKE_IP_FILTER.includes("dlg.io.mi.com"));
         assert.ok(!FAKE_IP_FILTER.includes("dig.io.mi.com"));
         assert.ok(!FAKE_IP_FILTER.includes("*.xiami.com"));
+        for (const entry of [
+            "tailscale.com",
+            "*.tailscale.com",
+            "geosite:cn",
+            "+.3gppnetwork.org",
+            "+.steamcontent.com",
+            "*.router.asus.com",
+            "+.oray.com",
+            "+.sandai.net",
+        ]) {
+            assert.ok(FAKE_IP_FILTER.includes(entry), entry);
+        }
         assert.equal(new Set(FAKE_IP_FILTER).size, FAKE_IP_FILTER.length);
     });
 });
